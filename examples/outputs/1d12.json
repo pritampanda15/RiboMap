@@ -1,0 +1,371 @@
+{
+  "pdb_id": "1D12",
+  "title": "STRUCTURAL COMPARISON OF ANTICANCER DRUG-DNA COMPLEXES. ADRIAMYCIN AND DAUNOMYCIN",
+  "nucleic_acid_type": "DNA",
+  "binding_mode": "B-DNA Intercalation",
+  "assembly_used": "bio1",
+  "groove_preference": "intercalation",
+  "ligand": {
+    "uid": "A:DM27",
+    "resname": "DM2",
+    "num_heavy_atoms": 39,
+    "num_rings": 3,
+    "smiles": null
+  },
+  "pocket_nucleotides": [
+    {
+      "uid": "A:4",
+      "label": "dT4",
+      "chain": "A",
+      "base": "T",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A:5",
+      "label": "dC5",
+      "chain": "A",
+      "base": "C",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A:6",
+      "label": "dG6",
+      "chain": "A",
+      "base": "G",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A*:1",
+      "label": "dC1",
+      "chain": "A*",
+      "base": "C",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A*:2",
+      "label": "dG2",
+      "chain": "A*",
+      "base": "G",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A*:3",
+      "label": "dA3",
+      "chain": "A*",
+      "base": "A",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    },
+    {
+      "uid": "A*:4",
+      "label": "dT4",
+      "chain": "A*",
+      "base": "T",
+      "is_rna": false,
+      "has_o2_prime": false,
+      "modification": ""
+    }
+  ],
+  "summary_counts": {
+    "pi_stacking": 3,
+    "metal_inner": 1,
+    "hydrogen_bond": 7,
+    "ch_o_contact": 2,
+    "water_bridge": 2
+  },
+  "metals": [
+    {
+      "uid": "A:NA9",
+      "element": "NA",
+      "charge_label": "Na\u207a",
+      "coordination_number": 6,
+      "geometry": "octahedral",
+      "inner_ligand": [
+        {
+          "atom": "O4",
+          "distance_A": 3.05
+        },
+        {
+          "atom": "O6",
+          "distance_A": 3.01
+        }
+      ],
+      "inner_na": [
+        {
+          "nt": "A:6",
+          "atom": "N7",
+          "distance_A": 2.78,
+          "lw_edge": "H"
+        }
+      ],
+      "outer_na_bridges": [
+        {
+          "water": "A:HOH10",
+          "nt": "A:6",
+          "atom": "O6",
+          "d_metal_w": 3.08,
+          "d_w_nt": 2.59,
+          "lw_edge": "H"
+        },
+        {
+          "water": "A:HOH11",
+          "nt": "A:6",
+          "atom": "OP2",
+          "d_metal_w": 2.82,
+          "d_w_nt": 2.49,
+          "lw_edge": "P"
+        }
+      ]
+    }
+  ],
+  "g_tetrads": [],
+  "intercalation_sites": [
+    {
+      "lower_pair": [
+        "A:5",
+        "A*:2"
+      ],
+      "upper_pair": [
+        "A:6",
+        "A*:1"
+      ],
+      "step_rise_A": 6.35,
+      "ligand_ring": "Ring 1"
+    }
+  ],
+  "sandwiches": [
+    {
+      "ring": "DM2 Core",
+      "above": [
+        "A*:2",
+        "A:5"
+      ],
+      "below": [
+        "A:6"
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "type": "pi_stacking",
+      "ligand_atom": "C6",
+      "nucleotide": "A:5",
+      "nucleotide_atom": "Ring",
+      "distance_A": 3.18,
+      "lw_edge": "F",
+      "moiety": "base",
+      "stacking_face": "above",
+      "stacking_angle_deg": 7.9,
+      "stacking_height_A": 3.18,
+      "mediator": null,
+      "notes": "Above-plane cap on Ring 2 (\u0394z=+3.18 \u00c5, \u03b8=7.9\u00b0)"
+    },
+    {
+      "type": "pi_stacking",
+      "ligand_atom": "C8",
+      "nucleotide": "A:6",
+      "nucleotide_atom": "Ring",
+      "distance_A": 3.32,
+      "lw_edge": "F",
+      "moiety": "base",
+      "stacking_face": "below",
+      "stacking_angle_deg": 4.6,
+      "stacking_height_A": -3.32,
+      "mediator": null,
+      "notes": "Below-plane floor on Ring 3 (\u0394z=-3.32 \u00c5, \u03b8=4.6\u00b0)"
+    },
+    {
+      "type": "pi_stacking",
+      "ligand_atom": "C8",
+      "nucleotide": "A*:2",
+      "nucleotide_atom": "Ring",
+      "distance_A": 3.07,
+      "lw_edge": "F",
+      "moiety": "base",
+      "stacking_face": "above",
+      "stacking_angle_deg": 8.2,
+      "stacking_height_A": 3.07,
+      "mediator": null,
+      "notes": "Above-plane cap on Ring 3 (\u0394z=+3.07 \u00c5, \u03b8=8.2\u00b0)"
+    },
+    {
+      "type": "metal_inner",
+      "ligand_atom": "O6",
+      "nucleotide": "A:6",
+      "nucleotide_atom": "N7",
+      "distance_A": 2.78,
+      "lw_edge": "H",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": "A:NA9",
+      "notes": "Inner-sphere Na\u207a (octahedral) bridge via A:NA9"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "N3'",
+      "nucleotide": "A:4",
+      "nucleotide_atom": "O2",
+      "distance_A": 3.23,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "N3'\u00b7\u00b7\u00b7dT4.O2 (S edge, 3.23 \u00c5)"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "N3'",
+      "nucleotide": "A:5",
+      "nucleotide_atom": "O4'",
+      "distance_A": 3.02,
+      "lw_edge": "S",
+      "moiety": "sugar_ring",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "N3'\u00b7\u00b7\u00b7dC5.O4' (S edge, 3.02 \u00c5)"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "O8",
+      "nucleotide": "A:5",
+      "nucleotide_atom": "O2",
+      "distance_A": 3.25,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "O8\u00b7\u00b7\u00b7dC5.O2 (S edge, 3.25 \u00c5)"
+    },
+    {
+      "type": "ch_o_contact",
+      "ligand_atom": "C10",
+      "nucleotide": "A:6",
+      "nucleotide_atom": "N3",
+      "distance_A": 3.47,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "C\u2013H\u00b7\u00b7\u00b7O/N contact C10\u00b7\u00b7\u00b7N3"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "O17",
+      "nucleotide": "A*:1",
+      "nucleotide_atom": "N3",
+      "distance_A": 3.41,
+      "lw_edge": "W",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "O17\u00b7\u00b7\u00b7dC1.N3 (W edge, 3.41 \u00c5)"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "O12",
+      "nucleotide": "A*:2",
+      "nucleotide_atom": "N3",
+      "distance_A": 2.51,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "O12\u00b7\u00b7\u00b7dG2.N3 (S edge, 2.51 \u00c5)"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "O12",
+      "nucleotide": "A*:2",
+      "nucleotide_atom": "N2",
+      "distance_A": 2.92,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "O12\u00b7\u00b7\u00b7dG2.N2 (S edge, 2.92 \u00c5)"
+    },
+    {
+      "type": "hydrogen_bond",
+      "ligand_atom": "O19",
+      "nucleotide": "A*:2",
+      "nucleotide_atom": "O6",
+      "distance_A": 3.38,
+      "lw_edge": "H",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "O19\u00b7\u00b7\u00b7dG2.O6 (H edge, 3.38 \u00c5)"
+    },
+    {
+      "type": "ch_o_contact",
+      "ligand_atom": "C4'",
+      "nucleotide": "A*:3",
+      "nucleotide_atom": "N3",
+      "distance_A": 3.39,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": null,
+      "notes": "C\u2013H\u00b7\u00b7\u00b7O/N contact C4'\u00b7\u00b7\u00b7N3"
+    },
+    {
+      "type": "water_bridge",
+      "ligand_atom": "O13",
+      "nucleotide": "A*:1",
+      "nucleotide_atom": "O2",
+      "distance_A": 3.0,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": "A:HOH22",
+      "notes": "Water bridge O13\u2014W22\u2014dC1.O2 (2.96/3.00 \u00c5)"
+    },
+    {
+      "type": "water_bridge",
+      "ligand_atom": "N3'",
+      "nucleotide": "A*:4",
+      "nucleotide_atom": "O2",
+      "distance_A": 2.99,
+      "lw_edge": "S",
+      "moiety": "base",
+      "stacking_face": "none",
+      "stacking_angle_deg": null,
+      "stacking_height_A": null,
+      "mediator": "A:HOH26",
+      "notes": "Water bridge N3'\u2014W26\u2014dT4.O2 (3.03/2.99 \u00c5)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+pdb_id,ligand,interaction_type,ligand_atom,nucleotide_uid,nucleotide_label,nucleotide_atom,distance_A,lw_edge,moiety,stacking_face,stacking_height_A,stacking_angle_deg,mediator,notes
+2GDI,X:TPP100,pi_stacking,N1',X:42,G42,Ring,3.35,F,base,below,-3.35,1.6,,"Below-plane floor on HMP (Δz=-3.35 Å, θ=1.6°)"
+2GDI,X:TPP100,pi_stacking,N1',X:43,A43,Ring,3.44,F,base,above,+3.44,6.0,,"Above-plane cap on HMP (Δz=+3.44 Å, θ=6.0°)"
+2GDI,X:TPP100,metal_inner,O2B,X:60,G60,O6,2.16,W,base,none,,,X:MG101,Inner-sphere Mg²⁺ (octahedral) bridge via X:MG101
+2GDI,X:TPP100,metal_inner,O2B,X:78,G78,O6,2.18,W,base,none,,,X:MG101,Inner-sphere Mg²⁺ (octahedral) bridge via X:MG101
+2GDI,X:TPP100,metal_outer,O2B,X:59,U59,O4,2.56,H,base,none,,,X:MG101,Outer-sphere Mg²⁺–X:HOH488–U59.O4 (2.18/2.56 Å)
+2GDI,X:TPP100,metal_outer,O2B,X:61,A61,N1,2.56,W,base,none,,,X:MG101,Outer-sphere Mg²⁺–X:HOH489–A61.N1 (2.18/2.56 Å)
+2GDI,X:TPP100,metal_outer,O2B,X:76,G76,O6,3.16,H,base,none,,,X:MG101,Outer-sphere Mg²⁺–X:HOH489–G76.O6 (2.18/3.16 Å)
+2GDI,X:TPP100,metal_outer,O2B,X:77,C77,N3,2.85,W,base,none,,,X:MG101,Outer-sphere Mg²⁺–X:HOH489–C77.N3 (2.18/2.85 Å)
+2GDI,X:TPP100,metal_outer,O1B,X:74,C74,OP2,2.78,P,phosphate,none,,,X:MG102,Outer-sphere Mg²⁺–X:HOH491–C74.OP2 (2.18/2.78 Å)
+2GDI,X:TPP100,metal_outer,O1B,X:75,A75,OP2,2.55,P,phosphate,none,,,X:MG102,Outer-sphere Mg²⁺–X:HOH491–A75.OP2 (2.18/2.55 Å)
+2GDI,X:TPP100,hydrogen_bond,N1',X:19,G19,O2',2.63,S,sugar_2oh,none,,,,"N1'···G19.O2' (S edge, 2.63 Å)"
+2GDI,X:TPP100,hydrogen_bond,N3',X:40,G40,N2,3.01,S,base,none,,,,"N3'···G40.N2 (S edge, 3.01 Å)"
+2GDI,X:TPP100,hydrogen_bond,N4',X:40,G40,N3,3.10,S,base,none,,,,"N4'···G40.N3 (S edge, 3.10 Å)"
+2GDI,X:TPP100,hydrogen_bond,N4',X:42,G42,O6,3.50,H,base,none,,,,"N4'···G42.O6 (H edge, 3.50 Å)"
+2GDI,X:TPP100,hydrogen_bond,N4',X:43,A43,N6,3.46,H,base,none,,,,"N4'···A43.N6 (H edge, 3.46 Å)"
+2GDI,X:TPP100,ch_o_contact,C6,X:58,C58,OP2,3.22,P,phosphate,none,,,,C–H···O/N contact C6···OP2
+2GDI,X:TPP100,hydrogen_bond,O1A,X:72,G72,O2',2.76,S,sugar_2oh,none,,,,"O1A···G72.O2' (S edge, 2.76 Å)"
+2GDI,X:TPP100,electrostatic,N3,X:73,C73,OP2,4.05,P,phosphate,none,,,,Phosphate salt bridge N3⁺···OP2⁻
+2GDI,X:TPP100,hydrogen_bond,O2B,X:77,C77,N4,3.04,W,base,none,,,,"O2B···C77.N4 (W edge, 3.04 Å)"
+2GDI,X:TPP100,hydrogen_bond,O2B,X:78,G78,N1,2.83,W,base,none,,,,"O2B···G78.N1 (W edge, 2.83 Å)"
+2GDI,X:TPP100,hydrogen_bond,O3B,X:78,G78,N2,3.39,W,base,none,,,,"O3B···G78.N2 (W edge, 3.39 Å)"
+2GDI,X:TPP100,water_bridge,O1B,X:76,G76,O6,2.80,H,base,none,,,X:HOH443,Water bridge O1B—W443—G76.O6 (3.01/2.80 Å)
+2GDI,X:TPP100,water_bridge,N4',X:39,U39,O2,3.02,S,base,none,,,X:HOH387,Water bridge N4'—W387—U39.O2 (2.89/3.02 Å)
+2GDI,X:TPP100,water_bridge,S1,X:19,G19,O2',2.95,S,sugar_2oh,none,,,X:HOH367,Water bridge S1—W367—G19.O2' (3.26/2.95 Å)

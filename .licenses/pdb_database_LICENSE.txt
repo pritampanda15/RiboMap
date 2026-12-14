@@ -1,0 +1,3 @@
+RCSB Protein Data Bank Usage Policy Notification
+Notified user to review RCSB PDB terms at: https://www.rcsb.org/pages/usage-policy
+Timestamp: 2026-12-14T09:38:00-08:00

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNA &amp; G-Quadruplex 2D Interaction Diagrams (PandaNA / RiboMap)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .fig-svg { display: block; width: 100%; height: auto; }
+    .pill-btn { transition: all 140ms ease; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--primary)]">Nucleic Acid–Ligand 2D Visual Grammar · DNA &amp; G-Quadruplex</div>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">G-Quadruplex, Minor-Groove &amp; Intercalation 2D Maps</h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-3xl">
+            Three distinct nucleic-acid drug architectures rendered in the same clean <strong>PandaMap</strong> publication grammar—showing <strong>square G-quartets + K⁺ channels</strong>, <strong>antiparallel AATT minor-groove water-spine displacement</strong>, and <strong>CpG base-pair intercalation</strong>.
+          </p>
+        </div>
+        <!-- 5 PandaMap Color Schemes -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono shrink-0">
+          <span class="text-[var(--muted-foreground)] mr-1">Scheme:</span>
+          <button data-scheme="default" class="scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">default</button>
+          <button data-scheme="publication" class="scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">publication</button>
+          <button data-scheme="colorblind" class="scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">colorblind</button>
+          <button data-scheme="monochrome" class="scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">monochrome</button>
+          <button data-scheme="dark" class="scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">dark</button>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono pt-1">
+        <button data-tab="g4" class="tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">1. G-Quadruplex (3CE5 · BRACO-19)</button>
+        <button data-tab="groove" class="tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">2. DNA Minor Groove (264D · Hoechst 33258)</button>
+        <button data-tab="intercalate" class="tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">3. DNA Intercalator (1D12 · Doxorubicin)</button>
+        <button data-tab="sheet" class="tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">⊞ All 3 Side-by-Side</button>
+      </div>
+    </header>
+
+    <!-- Single Focus Layout -->
+    <div id="single-view" class="grid grid-cols-1 lg:grid-cols-4 gap-5 items-start">
+      <section class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div class="min-w-0">
+            <h2 id="v-title" class="text-sm font-semibold"></h2>
+            <p id="v-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <code id="v-cli" class="text-xs font-mono px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--primary)] shrink-0"></code>
+        </div>
+        <div id="svg-host" class="rounded-lg overflow-hidden border border-[var(--border)]"></div>
+      </section>
+
+      <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 text-xs">
+        <div class="space-y-2">
+          <div class="font-mono uppercase tracking-wider text-[var(--primary)]">Structural Highlights</div>
+          <div id="v-notes" class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 space-y-2"></div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div class="font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Auto-Detected Topology</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            The same CLI automatically inspects base-pairing geometry (`O2'` presence, Hoogsteen quartets, B-DNA step rise &gt; 6.0 Å, or narrow AT groove) and selects the right 2D layout with zero user flags.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Sheet View -->
+    <section id="sheet-view" class="hidden grid grid-cols-1 gap-5"></section>
+  </div>
+
+  <script>
+    const SCHEMES = {
+      default: {
+        bg: '#ffffff', panel: '#f8fafc', panelAlt: '#faf5ff', border: '#cbd5e1', panelBorder: '#e2e8f0',
+        ink: '#0f172a', muted: '#64748b', bond: '#334155',
+        hbond: '#059669', stack: '#d97706', stackFill: '#f59e0b',
+        metal: '#9333ea', metalFill: '#f3e8ff', water: '#0284c7', waterFill: '#e0f2fe',
+        accent: '#dc2626', groove: '#0891b2',
+        G: ['#eff6ff', '#2563eb', '#1e40af'], A: ['#ecfdf5', '#059669', '#065f46'],
+        C: ['#fffbeb', '#d97706', '#92400e'], T: ['#fff1f2', '#e11d48', '#9f1239'],
+        nCol: '#1d4ed8', oCol: '#dc2626',
+      },
+      publication: {
+        bg: '#ffffff', panel: '#fafaf9', panelAlt: '#f5f5f4', border: '#a8a29e', panelBorder: '#e7e5e4',
+        ink: '#1c1917', muted: '#57534e', bond: '#292524',
+        hbond: '#15803d', stack: '#b45309', stackFill: '#d97706',
+        metal: '#6b21a8', metalFill: '#f3e8ff', water: '#1d4ed8', waterFill: '#dbeafe',
+        accent: '#9f1239', groove: '#0f766e',
+        G: ['#f1f5f9', '#334155', '#0f172a'], A: ['#f0fdf4', '#15803d', '#14532d'],
+        C: ['#fefce8', '#a16207', '#713f12'], T: ['#fff1f2', '#9f1239', '#881337'],
+        nCol: '#1e3a8a', oCol: '#991b1b',
+      },
+      colorblind: {
+        bg: '#ffffff', panel: '#f8fafc', panelAlt: '#f1f5f9', border: '#cbd5e1', panelBorder: '#e2e8f0',
+        ink: '#0f172a', muted: '#475569', bond: '#334155',
+        hbond: '#009E73', stack: '#E69F00', stackFill: '#E69F00',
+        metal: '#CC79A7', metalFill: '#fdf2f8', water: '#0072B2', waterFill: '#e0f2fe',
+        accent: '#D55E00', groove: '#56B4E9',
+        G: ['#e0f2fe', '#0072B2', '#075985'], A: ['#ecfdf5', '#009E73', '#065f46'],
+        C: ['#fffbeb', '#E69F00', '#92400e'], T: ['#fff7ed', '#D55E00', '#9a3412'],
+        nCol: '#0072B2', oCol: '#D55E00',
+      },
+      monochrome: {
+        bg: '#ffffff', panel: '#f8fafc', panelAlt: '#f1f5f9', border: '#64748b', panelBorder: '#cbd5e1',
+        ink: '#09090b', muted: '#52525b', bond: '#18181b',
+        hbond: '#18181b', stack: '#52525b', stackFill: '#71717a',
+        metal: '#27272a', metalFill: '#e4e4e7', water: '#3f3f46', waterFill: '#f4f4f5',
+        accent: '#09090b', groove: '#3f3f46',
+        G: ['#f4f4f5', '#27272a', '#09090b'], A: ['#e4e4e7', '#27272a', '#09090b'],
+        C: ['#fafafa', '#52525b', '#18181b'], T: ['#d4d4d8', '#3f3f46', '#09090b'],
+        nCol: '#09090b', oCol: '#27272a',
+      },
+      dark: {
+        bg: '#0b1120', panel: '#111a2e', panelAlt: '#17152e', border: '#334155', panelBorder: '#1e293b',
+        ink: '#f1f5f9', muted: '#94a3b8', bond: '#cbd5e1',
+        hbond: '#34d399', stack: '#fbbf24', stackFill: '#f59e0b',
+        metal: '#c084fc', metalFill: '#2e1065', water: '#38bdf8', waterFill: '#0c2d48',
+        accent: '#fb7185', groove: '#22d3ee',
+        G: ['#172554', '#38bdf8', '#bae6fd'], A: ['#064e3b', '#34d399', '#a7f3d0'],
+        C: ['#451a03', '#fbbf24', '#fde68a'], T: ['#4c0519', '#fb7185', '#fecdd3'],
+        nCol: '#60a5fa', oCol: '#f87171',
+      },
+    };
+
+    let activeTab = 'g4';
+    let activeScheme = 'default';
+
+    function dnaBox(S, x, y, base, label, w = 54, h = 28) {
+      const [bf, bs, bt] = S[base];
+      return `
+        <g>
+          <rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="6" fill="${bf}" stroke="${bs}" stroke-width="1.6"/>
+          <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="${bt}">${label}</text>
+        </g>
+      `;
+    }
+
+    function callout(S, x, y, lines, col) {
+      const lh = 14.5;
+      const maxL = Math.max(...lines.map(l => l.length));
+      const bw = Math.max(76, maxL * 6.9 + 16);
+      const bh = lines.length * lh + 10;
+      return `<g>
+        <rect x="${x - bw/2}" y="${y - bh/2}" width="${bw}" height="${bh}" rx="5" fill="${S.bg}" stroke="${col || S.border}" stroke-width="1.2"/>
+        ${lines.map((l, i) => `<text x="${x}" y="${y - bh/2 + 15.5 + i * lh}" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5" font-weight="500" fill="${S.ink}">${l}</text>`).join('')}
+      </g>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 1. DNA G-QUADRUPLEX PLANAR QUARTET + END-STACKING DRUG (PDB 3CE5 · BRACO-19)
+    // ════════════════════════════════════════════════════════════════════════
+    function svgG4(S) {
+      const cx = 290, cy = 278;
+      // 4 Guanines of the terminal G-quartet arranged in an exact square!
+      const qs = [
+        { x: 185, y: 173, lbl: 'dG3 (A)' },
+        { x: 395, y: 173, lbl: 'dG9 (A)' },
+        { x: 395, y: 383, lbl: 'dG3 (B)' },
+        { x: 185, y: 383, lbl: 'dG9 (B)' },
+      ];
+
+      // 3-ring planar acridine core of BRACO-19 centered slightly asymmetric over G3/G9 + K+ channel
+      const acridine = `
+        <g transform="translate(290, 274) rotate(-18)">
+          <!-- Translucent π-end-stacking overlap aura -->
+          <rect x="-86" y="-32" width="172" height="64" rx="22" fill="${S.stackFill}" fill-opacity="0.22" stroke="${S.stack}" stroke-width="1.6" stroke-dasharray="5,3"/>
+          <!-- 3 fused hexagonal rings of acridine -->
+          <polygon points="-70,-16 -46,-28 -22,-16 -22,14 -46,26 -70,14" fill="${S.bg}" fill-opacity="0.88" stroke="${S.bond}" stroke-width="2.2"/>
+          <polygon points="-22,-16 0,-28 22,-16 22,14 0,26 -22,14" fill="${S.bg}" fill-opacity="0.88" stroke="${S.bond}" stroke-width="2.2"/>
+          <polygon points="22,-16 46,-28 70,-16 70,14 46,26 22,14" fill="${S.bg}" fill-opacity="0.88" stroke="${S.bond}" stroke-width="2.2"/>
+          <!-- Central Acridine N+ aligned directly over the K+ channel! -->
+          <circle cx="0" cy="26" r="8.5" fill="${S.bg}"/>
+          <text x="0" y="30" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="800" fill="${S.nCol}">N</text>
+          <!-- Aromatic inner circles -->
+          <circle cx="-46" cy="-1" r="11" fill="none" stroke="${S.bond}" stroke-width="1.4" stroke-dasharray="3,2"/>
+          <circle cx="46" cy="-1" r="11" fill="none" stroke="${S.bond}" stroke-width="1.4" stroke-dasharray="3,2"/>
+          <!-- 3,6,9 Groove Side Chains (3-armed BRACO-19 extending into G4 grooves!) -->
+          <!-- 3-arm (left groove) -->
+          <path d="M -70,0 L -102,4 L -120,-12" fill="none" stroke="${S.bond}" stroke-width="2"/>
+          <circle cx="-126" cy="-16" r="10" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.6"/>
+          <text x="-126" y="-12" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="800" fill="${S.water}">R3+</text>
+          <!-- 6-arm (right groove) -->
+          <path d="M 70,0 L 102,-4 L 122,12" fill="none" stroke="${S.bond}" stroke-width="2"/>
+          <circle cx="128" cy="16" r="10" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.6"/>
+          <text x="128" y="20" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="800" fill="${S.water}">R6+</text>
+          <!-- 9-anilino arm (top groove) -->
+          <path d="M 0,-28 L 0,-58" fill="none" stroke="${S.bond}" stroke-width="2"/>
+          <circle cx="0" cy="-68" r="11" fill="${S.panel}" stroke="${S.bond}" stroke-width="1.8"/>
+          <text x="0" y="-64" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="700" fill="${S.ink}">Ar9</text>
+        </g>
+      `;
+
+      return `<svg class="fig-svg" viewBox="0 0 840 550">
+        <rect width="840" height="550" rx="8" fill="${S.bg}"/>
+        <text x="420" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16.5" font-weight="600" fill="${S.ink}">G-Quadruplex planar quartet &amp; end-stacking map: 3CE5 · BRACO-19</text>
+
+        <!-- LEFT PANEL: Top-Down Square G-Tetrad + Central K+ + BRACO-19 Overlay -->
+        <rect x="28" y="54" width="524" height="426" rx="14" fill="${S.panel}" stroke="${S.panelBorder}" stroke-width="1.2"/>
+        <text x="46" y="75" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.muted}">TOP-DOWN G-TETRAD PLANE (HOOGSTEEN ■──● WC + K⁺ CHANNEL)</text>
+
+        <!-- 4 Groove Region Labels around the 4 sides of the G-quartet -->
+        <text x="290" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="${S.groove}">Groove I (Water Network)</text>
+        <text x="290" y="446" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="${S.groove}">Groove III</text>
+        <text x="72"  y="282" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="${S.groove}" transform="rotate(-90 72 282)">Groove IV (R3+)</text>
+        <text x="506" y="282" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="${S.groove}" transform="rotate(90 506 282)">Groove II (R6+)</text>
+
+        <!-- Cyclic Hoogsteen <-> Watson-Crick H-Bond Square connecting the 4 Guanines! -->
+        <g stroke="${S.hbond}" stroke-width="2" stroke-dasharray="5,3">
+          <line x1="226" y1="173" x2="354" y2="173"/>
+          <line x1="395" y1="196" x2="395" y2="360"/>
+          <line x1="354" y1="383" x2="226" y2="383"/>
+          <line x1="185" y1="360" x2="185" y2="196"/>
+        </g>
+        <!-- Leontis-Westhof Hoogsteen Square (■) + Watson-Crick Circle (●) on all 4 cyclic edges -->
+        ${[[265,173,315,173],[395,253,395,303],[315,383,265,383],[185,303,185,253]].map(([x1,y1,x2,y2]) => `
+          <rect x="${x1-4.5}" y="${y1-4.5}" width="9" height="9" fill="${S.hbond}" stroke="${S.bg}" stroke-width="1.2"/>
+          <circle cx="${x2}" cy="${y2}" r="4.8" fill="${S.hbond}" stroke="${S.bg}" stroke-width="1.2"/>
+        `).join('')}
+
+        <!-- Central K+ Ion Coordinated to all 4 Guanine O6 Carbonyls (Diagonal Purple Spokes!) -->
+        <g stroke="${S.metal}" stroke-width="1.8" stroke-dasharray="4,3" stroke-opacity="0.7">
+          ${qs.map(q => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}"/>`).join('')}
+        </g>
+        <circle cx="${cx}" cy="${cy}" r="22" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="2.2"/>
+        <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="800" fill="${S.metal}">K⁺</text>
+
+        <!-- Ordered Groove Water Bridges to BRACO-19 Sidechains -->
+        <circle cx="136" cy="316" r="12" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.6"/>
+        <text x="136" y="320" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10" font-weight="700" fill="${S.water}">W1</text>
+        <line x1="148" y1="312" x2="172" y2="302" stroke="${S.water}" stroke-width="1.6" stroke-dasharray="3,3"/>
+
+        <circle cx="448" cy="242" r="12" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.6"/>
+        <text x="448" y="246" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10" font-weight="700" fill="${S.water}">W2</text>
+        <line x1="436" y1="246" x2="412" y2="252" stroke="${S.water}" stroke-width="1.6" stroke-dasharray="3,3"/>
+
+        <!-- Planar BRACO-19 Acridine End-Stacked ABOVE the G-Quartet -->
+        ${acridine}
+
+        <!-- 4 Guanine Tiles at the Square Corners -->
+        ${qs.map(q => dnaBox(S, q.x, q.y, 'G', q.lbl, 76, 30)).join('')}
+
+        <!-- RIGHT PANEL: Side-Elevation 3-Tetrad G4 Stack + Sandwich Context -->
+        <rect x="570" y="54" width="242" height="426" rx="14" fill="${S.bg}" stroke="${S.panelBorder}" stroke-width="1.2"/>
+        <text x="691" y="76" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.ink}">3D STACK ELEVATION</text>
+        <text x="691" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${S.muted}">Parallel d(TAGGGTTAGGGT)₂</text>
+
+        <!-- Vertical Parallel Strands -->
+        <g stroke="${S.muted}" stroke-width="2">
+          <line x1="622" y1="136" x2="622" y2="412"/><line x1="760" y1="136" x2="760" y2="412"/>
+        </g>
+        <!-- TATA Cap (Top) -->
+        <rect x="612" y="138" width="158" height="24" rx="5" fill="${S.T[0]}" stroke="${S.T[1]}" stroke-width="1.5"/>
+        <text x="691" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.T[2]}">T1·A2·T·A Cap</text>
+
+        <!-- BRACO-19 Sandwiched Slab! -->
+        <rect x="606" y="190" width="170" height="28" rx="6" fill="${S.stackFill}" fill-opacity="0.28" stroke="${S.stack}" stroke-width="2.2"/>
+        <text x="691" y="208" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="800" fill="${S.stack}">BRACO-19 (π 3.4 Å)</text>
+        <line x1="691" y1="164" x2="691" y2="188" stroke="${S.stack}" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="691" y1="220" x2="691" y2="246" stroke="${S.stack}" stroke-width="2" stroke-dasharray="3,2"/>
+
+        <!-- 3 Stacked G-Tetrads + Central K+ Channel Ions -->
+        ${[
+          [248, 'Tetrad 1 (G3 · G9)'],
+          [314, 'Tetrad 2 (G4 · G10)'],
+          [380, 'Tetrad 3 (G5 · G11)'],
+        ].map(([y, txt]) => `
+          <rect x="612" y="${y}" width="158" height="28" rx="5" fill="${S.G[0]}" stroke="${S.G[1]}" stroke-width="1.8"/>
+          <text x="691" y="${y + 18}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.G[2]}">${txt}</text>
+        `).join('')}
+
+        <!-- K+ Channel Ions between Tetrads -->
+        ${[295, 361].map(y => `
+          <circle cx="691" cy="${y}" r="13" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="1.8"/>
+          <text x="691" y="${y + 4}" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="800" fill="${S.metal}">K⁺</text>
+        `).join('')}
+        <!-- Propeller TTA Loop Arcs on Right -->
+        <path d="M 770 262 C 804 262, 804 394, 770 394" fill="none" stroke="${S.groove}" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="795" y="332" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${S.groove}" transform="rotate(90 795 332)">TTA Loop</text>
+
+        <!-- Bottom Legend -->
+        <g transform="translate(52, 504)" font-family="ui-sans-serif, sans-serif" font-size="11.8" fill="${S.muted}">
+          <rect x="0" y="1" width="9" height="9" fill="${S.hbond}"/><circle cx="16" cy="5.5" r="4.5" fill="${S.hbond}"/><text x="27" y="10">Hoogsteen–WC G-quartet</text>
+          <rect x="190" y="0" width="18" height="11" rx="3" fill="${S.stackFill}" fill-opacity="0.3" stroke="${S.stack}" stroke-width="1.4"/><text x="215" y="10">π End-stacking (3.4 Å)</text>
+          <circle cx="370" cy="6" r="6.5" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="1.6"/><text x="383" y="10">K⁺ channel (O6 octad)</text>
+          <circle cx="534" cy="6" r="6" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.6"/><text x="546" y="10">Groove water bridge</text>
+        </g>
+      </svg>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 2. B-DNA MINOR GROOVE BINDER (PDB 264D · Hoechst 33258 on AATT Duplex)
+    // ════════════════════════════════════════════════════════════════════════
+    function svgGroove(S) {
+      // Unrolled antiparallel B-DNA ladder across top (5'->3') and bottom (3'<-5') around the curved minor-groove floor!
+      const bps = [
+        { x: 112, tB: 'G', tL: 'dG4',  bB: 'C', bL: 'dC21', wc: '≡' },
+        { x: 222, tB: 'A', tL: 'dA5',  bB: 'T', bL: 'dT20', wc: '=' },
+        { x: 332, tB: 'A', tL: 'dA6',  bB: 'T', bL: 'dT19', wc: '=' },
+        { x: 442, tB: 'T', tL: 'dT7',  bB: 'A', bL: 'dA18', wc: '=' },
+        { x: 552, tB: 'T', tL: 'dT8',  bB: 'A', bL: 'dA17', wc: '=' },
+        { x: 662, tB: 'C', tL: 'dC9',  bB: 'G', bL: 'dG16', wc: '≡' },
+      ];
+
+      return `<svg class="fig-svg" viewBox="0 0 840 550">
+        <defs>
+          <marker id="g-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="${S.hbond}"/></marker>
+        </defs>
+        <rect width="840" height="550" rx="8" fill="${S.bg}"/>
+        <text x="420" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16.5" font-weight="600" fill="${S.ink}">B-DNA minor-groove map: 264D · Hoechst 33258 (AATT tract)</text>
+
+        <!-- Narrow AT Minor-Groove Channel Shading (Curved Crescent Corridor!) -->
+        <path d="M 80 184 Q 390 156 710 184 L 710 356 Q 390 384 80 356 Z" fill="${S.panel}" stroke="${S.panelBorder}" stroke-width="1.2"/>
+        <!-- Narrow AT-Tract Groove Wall Contours (Deoxyribose O4' / C4' hydrophobic walls!) -->
+        <path d="M 164 196 Q 388 172 608 196" fill="none" stroke="${S.groove}" stroke-width="9" stroke-opacity="0.16" stroke-linecap="round"/>
+        <path d="M 164 196 Q 388 172 608 196" fill="none" stroke="${S.groove}" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 164 344 Q 388 368 608 344" fill="none" stroke="${S.groove}" stroke-width="9" stroke-opacity="0.16" stroke-linecap="round"/>
+        <path d="M 164 344 Q 388 368 608 344" fill="none" stroke="${S.groove}" stroke-width="2" stroke-linecap="round"/>
+        <text x="742" y="266" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.groove}">Minor Groove</text>
+        <text x="742" y="282" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="${S.muted}">Width ~3.6 Å</text>
+
+        <!-- Antiparallel DNA Phosphodiester Strands (5'->3' Top, 3'<-5' Bottom) -->
+        <line x1="68" y1="114" x2="718" y2="114" stroke="${S.muted}" stroke-width="2.6"/>
+        <text x="52" y="118" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${S.muted}">5'</text>
+        <text x="734" y="118" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${S.muted}">3'</text>
+
+        <line x1="68" y1="426" x2="718" y2="426" stroke="${S.muted}" stroke-width="2.6"/>
+        <text x="52" y="430" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${S.muted}">3'</text>
+        <text x="734" y="430" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${S.muted}">5'</text>
+
+        <!-- Faint vertical WC base-pair columns + Deoxyribose 2'-H tag -->
+        ${bps.map(bp => `
+          <line x1="${bp.x}" y1="128" x2="${bp.x}" y2="412" stroke="${S.border}" stroke-width="1.2" stroke-dasharray="3,4"/>
+          ${dnaBox(S, bp.x, 114, bp.tB, bp.tL, 62, 30)}
+          ${dnaBox(S, bp.x, 426, bp.bB, bp.bL, 62, 30)}
+        `).join('')}
+
+        <!-- Displaced "Spine of Hydration" Ghost Waters UNDERNEATH Hoechst 33258! -->
+        ${[276, 386, 496].map((wx, i) => `
+          <circle cx="${wx}" cy="272" r="22" fill="${S.waterFill}" fill-opacity="0.55" stroke="${S.water}" stroke-width="1.6" stroke-dasharray="4,3"/>
+          <text x="${wx}" y="308" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${S.water}">W_spine${i+1}</text>
+        `).join('')}
+
+        <!-- Hoechst 33258 Crescent Shape Sitting Inside the Minor Groove! -->
+        <!-- 4 linked crescent rings: Phenol -> Benzimidazole-1 -> Benzimidazole-2 -> N-Methylpiperazine -->
+        <g>
+          <!-- Phenol ring (left, x=178) -->
+          <polygon points="154,268 170,248 196,248 212,268 196,288 170,288" fill="${S.bg}" stroke="${S.bond}" stroke-width="2.2"/>
+          <line x1="154" y1="268" x2="132" y2="268" stroke="${S.bond}" stroke-width="2"/>
+          <circle cx="122" cy="268" r="10" fill="${S.bg}"/><text x="122" y="272" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="700" fill="${S.oCol}">OH</text>
+          <text x="183" y="272" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${S.muted}">Ph</text>
+
+          <!-- Linker to Benzimidazole 1 (x=295, NH donor points down/up to A6 N3 & T19 O2!) -->
+          <line x1="212" y1="268" x2="244" y2="262" stroke="${S.bond}" stroke-width="2.4"/>
+          <rect x="244" y="242" width="96" height="40" rx="10" fill="${S.bg}" stroke="${S.bond}" stroke-width="2.2"/>
+          <text x="292" y="261" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="700" fill="${S.ink}">Benzimid-1</text>
+          <text x="292" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="${S.nCol}">NH (donor)</text>
+
+          <!-- Linker to Benzimidazole 2 (x=428, NH donor bridges T7 O2 & A18 N3!) -->
+          <line x1="340" y1="262" x2="380" y2="262" stroke="${S.bond}" stroke-width="2.4"/>
+          <rect x="380" y="242" width="96" height="40" rx="10" fill="${S.bg}" stroke="${S.bond}" stroke-width="2.2"/>
+          <text x="428" y="261" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="700" fill="${S.ink}">Benzimid-2</text>
+          <text x="428" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="${S.nCol}">NH (donor)</text>
+
+          <!-- Linker to Cationic N-Methylpiperazine (right, x=556, wider GC edge!) -->
+          <line x1="476" y1="262" x2="516" y2="268" stroke="${S.bond}" stroke-width="2.4"/>
+          <rect x="516" y="246" width="96" height="42" rx="14" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="2"/>
+          <text x="564" y="265" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="700" fill="${S.metal}">Piperazine+</text>
+          <text x="564" y="279" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${S.metal}">PO₄⁻ electrost.</text>
+        </g>
+
+        <!-- Bifurcated (3-Center!) Minor-Groove H-Bonds from Benzimidazole NHs to Floor N3 / O2! -->
+        <g stroke="${S.hbond}" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#g-arr)">
+          <!-- Benzimid-1 NH -> dT20 O2 & dT19 O2 (and dA6 N3) -->
+          <line x1="286" y1="282" x2="228" y2="408"/>
+          <line x1="296" y1="282" x2="328" y2="408"/>
+          <line x1="298" y1="242" x2="328" y2="132"/>
+          <!-- Benzimid-2 NH -> dT7 O2 & dA18 N3 & dT8 O2 -->
+          <line x1="428" y1="242" x2="440" y2="132"/>
+          <line x1="432" y1="282" x2="442" y2="408"/>
+          <line x1="440" y1="242" x2="544" y2="132"/>
+        </g>
+
+        <!-- Bifurcated Contact Tags -->
+        ${callout(S, 308, 166, ['A6 N3 (2.9 Å)'], S.hbond)}
+        ${callout(S, 456, 166, ['T7 O2 (2.8 Å)'], S.hbond)}
+        ${callout(S, 286, 376, ['T20/T19 O2 (Bifurcated)'], S.hbond)}
+        ${callout(S, 470, 376, ['A18 N3 (3.0 Å)'], S.hbond)}
+
+        <!-- Bottom Legend -->
+        <g transform="translate(56, 504)" font-family="ui-sans-serif, sans-serif" font-size="11.8" fill="${S.muted}">
+          <line x1="0" y1="6" x2="26" y2="6" stroke="${S.hbond}" stroke-width="2.2" stroke-dasharray="5,3"/><text x="34" y="10">Bifurcated minor-groove H-bond (N3/O2)</text>
+          <circle cx="290" cy="6" r="6.5" fill="${S.waterFill}" stroke="${S.water}" stroke-width="1.5" stroke-dasharray="3,2"/><text x="303" y="10">Displaced hydration spine</text>
+          <line x1="478" y1="6" x2="504" y2="6" stroke="${S.groove}" stroke-width="3"/><text x="512" y="10">Deoxyribose O4'/C4' walls (no 2'-OH)</text>
+        </g>
+      </svg>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // 3. B-DNA BASE-PAIR INTERCALATOR (PDB 1D12 · Doxorubicin at CpG Step)
+    // ════════════════════════════════════════════════════════════════════════
+    function svgIntercalate(S) {
+      return `<svg class="fig-svg" viewBox="0 0 840 550">
+        <defs>
+          <marker id="i-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9z" fill="${S.hbond}"/></marker>
+        </defs>
+        <rect width="840" height="550" rx="8" fill="${S.bg}"/>
+        <text x="420" y="32" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16.5" font-weight="600" fill="${S.ink}">B-DNA CpG intercalation map: 1D12 · Doxorubicin (Adriamycin)</text>
+
+        <!-- LEFT: Intercalation Pocket & Minor-Groove Daunosamine Detail -->
+        <rect x="28" y="54" width="546" height="426" rx="14" fill="${S.panel}" stroke="${S.panelBorder}" stroke-width="1.2"/>
+        <text x="46" y="75" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.muted}">INTERCALATION CLEFT (CpG STEP) + MINOR-GROOVE AMINO SUGAR</text>
+
+        <!-- Top Base Pair Ceiling: dC1 ≡ dG6' -->
+        <rect x="92" y="102" width="292" height="48" rx="10" fill="${S.bg}" stroke="${S.G[1]}" stroke-width="1.6"/>
+        ${dnaBox(S, 146, 126, 'C', 'dC1 (5\')', 74, 30)}
+        <text x="238" y="131" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${S.muted}">≡  WC  ≡</text>
+        ${dnaBox(S, 330, 126, 'G', 'dG6\' (3\')', 78, 30)}
+
+        <!-- Bottom Base Pair Floor: dG2 ≡ dC5' -->
+        <rect x="92" y="352" width="292" height="48" rx="10" fill="${S.bg}" stroke="${S.G[1]}" stroke-width="1.6"/>
+        ${dnaBox(S, 146, 376, 'G', 'dG2 (3\')', 74, 30)}
+        <text x="238" y="381" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${S.muted}">≡  WC  ≡</text>
+        ${dnaBox(S, 330, 376, 'C', 'dC5\' (5\')', 78, 30)}
+
+        <!-- Parallel π-Intercalation Sandwich Brackets (Rise stretched 3.4 -> 6.8 Å!) -->
+        <rect x="92" y="204" width="292" height="92" rx="14" fill="${S.stackFill}" fill-opacity="0.18" stroke="${S.stack}" stroke-width="1.6" stroke-dasharray="5,3"/>
+        ${[156, 238, 320].map(x => `
+          <line x1="${x-3}" y1="152" x2="${x-3}" y2="204" stroke="${S.stack}" stroke-width="2"/>
+          <line x1="${x+3}" y1="152" x2="${x+3}" y2="204" stroke="${S.stack}" stroke-width="2"/>
+          <line x1="${x-3}" y1="296" x2="${x-3}" y2="350" stroke="${S.stack}" stroke-width="2"/>
+          <line x1="${x+3}" y1="296" x2="${x+3}" y2="350" stroke="${S.stack}" stroke-width="2"/>
+        `).join('')}
+        ${callout(S, 238, 178, ['π-Stack Top (3.4 Å)'], S.stack)}
+        ${callout(S, 238, 324, ['π-Stack Bottom (3.4 Å)'], S.stack)}
+
+        <!-- Doxorubicin 4-Ring Planar Anthraquinone Chromophore (Rings D-C-B-A) -->
+        <g transform="translate(114, 224)">
+          ${[0, 62, 124, 186].map((ox, idx) => `
+            <rect x="${ox}" y="0" width="58" height="52" rx="8" fill="${S.bg}" stroke="${S.bond}" stroke-width="2.2"/>
+            <text x="${ox + 29}" y="30" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="${S.ink}">Ring ${['D','C','B','A'][idx]}</text>
+          `).join('')}
+          <!-- Quinone carbonyls / OH markers on C & B -->
+          <text x="91" y="-6" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="700" fill="${S.oCol}">=O</text>
+          <text x="153" y="-6" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="700" fill="${S.oCol}">OH</text>
+          <text x="91" y="65" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="700" fill="${S.oCol}">OH</text>
+          <text x="153" y="65" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="10.5" font-weight="700" fill="${S.oCol}">=O</text>
+        </g>
+
+        <!-- Daunosamine Amino Sugar Extending Right into the Minor Groove! -->
+        <line x1="358" y1="250" x2="412" y2="250" stroke="${S.bond}" stroke-width="2.5"/>
+        <circle cx="386" cy="250" r="8" fill="${S.bg}"/><text x="386" y="254" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="700" fill="${S.oCol}">O</text>
+        <rect x="412" y="218" width="136" height="66" rx="14" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="2"/>
+        <text x="480" y="242" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="12" font-weight="700" fill="${S.metal}">Daunosamine</text>
+        <text x="480" y="258" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="${S.nCol}">−NH3⁺ (Minor Groove)</text>
+        <text x="480" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${S.muted}">Anchors specificity</text>
+
+        <!-- Minor-Groove Base Contacts from Daunosamine + Ring-A 9-OH -->
+        ${dnaBox(S, 480, 386, 'T', 'dT4\' (O2)', 86, 30)}
+        ${dnaBox(S, 480, 126, 'A', 'dA3 (N3)', 86, 30)}
+        <line x1="480" y1="284" x2="480" y2="368" stroke="${S.hbond}" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#i-arr)"/>
+        <line x1="480" y1="218" x2="480" y2="144" stroke="${S.hbond}" stroke-width="2.0" stroke-dasharray="5,3" marker-end="url(#i-arr)"/>
+        <!-- Ring A 9-OH direct H-bond to dG2 N3/N2 -->
+        <path d="M 332 276 Q 312 314 188 364" fill="none" stroke="${S.hbond}" stroke-width="2.1" stroke-dasharray="5,3" marker-end="url(#i-arr)"/>
+        ${callout(S, 480, 326, ['NH3⁺ → T4\' O2 (2.8 Å)'], S.hbond)}
+
+        <!-- RIGHT: Stretched B-DNA Intercalation Ladder Elevation -->
+        <rect x="592" y="54" width="220" height="426" rx="14" fill="${S.bg}" stroke="${S.panelBorder}" stroke-width="1.2"/>
+        <text x="702" y="76" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.ink}">HELIX UNWINDING</text>
+        <text x="702" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${S.muted}">d(CGATCG)₂ · ΔTwist −26°</text>
+
+        <g stroke="${S.muted}" stroke-width="2.2">
+          <line x1="646" y1="126" x2="646" y2="432"/><line x1="758" y1="126" x2="758" y2="432"/>
+        </g>
+        <!-- Stretched 6.8 Å C1·G6 / G2·C5 Intercalation Cavity -->
+        <rect x="634" y="132" width="136" height="24" rx="5" fill="${S.C[0]}" stroke="${S.C[1]}" stroke-width="1.5"/>
+        <text x="702" y="148" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S.C[2]}">C1 ≡ G6'</text>
+
+        <!-- Intercalated Doxorubicin Wedge! -->
+        <rect x="622" y="178" width="160" height="26" rx="6" fill="${S.stackFill}" fill-opacity="0.30" stroke="${S.stack}" stroke-width="2.2"/>
+        <text x="702" y="195" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="800" fill="${S.stack}">DOX (6.8 Å rise!)</text>
+
+        ${[
+          [226, 'G2 ≡ C5\'', 'G'],
+          [276, 'A3 = T4\'', 'A'],
+          [326, 'T4 = A3\'', 'T'],
+          [376, 'C5 ≡ G2\'', 'C'],
+          [426, 'G6 ≡ C1\'', 'G'],
+        ].map(([y, txt, b]) => `
+          <rect x="634" y="${y}" width="136" height="24" rx="5" fill="${S[b][0]}" stroke="${S[b][1]}" stroke-width="1.4"/>
+          <text x="702" y="${y + 16}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${S[b][2]}">${txt}</text>
+        `).join('')}
+
+        <!-- Bottom Legend -->
+        <g transform="translate(52, 504)" font-family="ui-sans-serif, sans-serif" font-size="11.8" fill="${S.muted}">
+          <line x1="0" y1="3" x2="22" y2="3" stroke="${S.stack}" stroke-width="2"/><line x1="0" y1="9" x2="22" y2="9" stroke="${S.stack}" stroke-width="2"/><text x="30" y="10">Base-pair π-intercalation (3.4 + 3.4 Å)</text>
+          <line x1="274" y1="6" x2="300" y2="6" stroke="${S.hbond}" stroke-width="2.2" stroke-dasharray="5,3"/><text x="308" y="10">Minor-groove H-bond</text>
+          <rect x="468" y="0" width="16" height="11" rx="4" fill="${S.metalFill}" stroke="${S.metal}" stroke-width="1.5"/><text x="492" y="10">Cationic sugar groove anchor</text>
+        </g>
+      </svg>`;
+    }
+
+    const MODES = {
+      g4: {
+        title: '1. DNA G-Quadruplex Planar Quartet + End-Stacking (PDB 3CE5 · BRACO-19)',
+        sub: 'Top-down cyclic Hoogsteen–WC G-quartet with central K⁺ ion + planar acridine π-stacking + side-view 3-tetrad elevation.',
+        cli: 'pandana 3ce5.pdb --ligand BRACO19',
+        fn: svgG4,
+        highlights: [
+          ['Topology', 'Parallel G-Quadruplex (3 tetrads)'],
+          ['Core Contact', 'π end-stacking on G3·G9 quartet'],
+          ['Ion Channel', 'Central K⁺ coordinated by 4 × O6'],
+          ['Side Chains', '3,6,9 arms reach grooves via W1/W2'],
+        ],
+        summary: 'Standard protein mappers completely miss G-quartet cyclicity and the central K⁺ axis. This layout puts the square Hoogsteen–WC quartet and K⁺ pore directly underneath the drug.'
+      },
+      groove: {
+        title: '2. B-DNA Minor-Groove Binder & Water-Spine Map (PDB 264D · Hoechst 33258)',
+        sub: 'Unrolled antiparallel 5′→3′ / 3′←5′ AATT duplex highlighting bifurcated N3/O2 H-bonds and displaced hydration-spine waters.',
+        cli: 'pandana 264d.pdb --ligand HT1',
+        fn: svgGroove,
+        highlights: [
+          ['Topology', 'Antiparallel B-DNA AATT Minor Groove'],
+          ['Selectivity', 'Narrow ~3.6 Å AT groove walls'],
+          ['H-Bonds', 'Bifurcated NH → A(N3) & T(O2)'],
+          ['Entropy', 'Displaces ordered water spine (W1–W3)'],
+        ],
+        summary: 'Clearly separates deoxyribose walls (no 2′-OH) from base-floor H-bond acceptors and overlays the entropically displaced A-tract spine of hydration.'
+      },
+      intercalate: {
+        title: '3. B-DNA Base-Pair Intercalation & Unwinding Map (PDB 1D12 · Doxorubicin)',
+        sub: 'CpG base-pair sandwich (C1·G6′ above ‖ anthraquinone ‖ G2·C5′ below) + minor-groove daunosamine anchor + helix rise inset.',
+        cli: 'pandana 1d12.pdb --ligand DM2',
+        fn: svgIntercalate,
+        highlights: [
+          ['Topology', 'CpG Step Intercalation (d(CGATCG)₂)'],
+          ['Helix Shift', 'Base-pair rise 3.4 → 6.8 Å (−26° twist)'],
+          ['Stacking', '4-ring chromophore sandwiched by G≡C'],
+          ['Groove Lock', 'Daunosamine NH₃⁺ → T4′(O2) & A3(N3)'],
+        ],
+        summary: 'Shows both halves of intercalation drugs at once: the planar chromophore wedge between Watson–Crick pairs and the cationic sugar locking the minor groove.'
+      },
+    };
+
+    function render() {
+      const S = SCHEMES[activeScheme];
+      const sv = document.getElementById('single-view');
+      const sh = document.getElementById('sheet-view');
+
+      if (activeTab === 'sheet') {
+        sv.classList.add('hidden');
+        sh.classList.remove('hidden');
+        sh.innerHTML = ['g4', 'groove', 'intercalate'].map(k => `
+          <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">${MODES[k].title}</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">${MODES[k].sub}</p>
+              </div>
+              <button onclick="selectTab('${k}')" class="text-xs font-mono px-2.5 py-1 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Focus</button>
+            </div>
+            <div class="rounded-lg overflow-hidden border border-[var(--border)]">${MODES[k].fn(S)}</div>
+          </article>
+        `).join('');
+      } else {
+        sh.classList.add('hidden');
+        sv.classList.remove('hidden');
+        const m = MODES[activeTab];
+        document.getElementById('v-title').textContent = m.title;
+        document.getElementById('v-sub').textContent = m.sub;
+        document.getElementById('v-cli').textContent = m.cli + (activeScheme !== 'default' ? ` --color-scheme ${activeScheme}` : '');
+        document.getElementById('svg-host').innerHTML = m.fn(S);
+        document.getElementById('v-notes').innerHTML = `
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${m.summary}</p>
+          <div class="pt-2 space-y-1 font-mono border-t border-[var(--border)]">
+            ${m.highlights.map(([k, val]) => `<div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">${k}</span><span class="text-right font-medium">${val}</span></div>`).join('')}
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === activeTab;
+        b.className = on
+          ? 'tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+          : 'tab-btn pill-btn px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      });
+      document.querySelectorAll('.scheme-btn').forEach(b => {
+        const on = b.dataset.scheme === activeScheme;
+        b.className = on
+          ? 'scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'scheme-btn pill-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      });
+    }
+
+    window.selectTab = t => { activeTab = t; render(); };
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+    document.querySelectorAll('.scheme-btn').forEach(b => b.addEventListener('click', () => { activeScheme = b.dataset.scheme; render(); }));
+    render();
+  </script>
+</body>
+</html>
