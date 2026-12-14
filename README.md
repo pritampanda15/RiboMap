@@ -17,6 +17,10 @@
 
 **RiboMap** is a pure-Python (`NumPy + Matplotlib`, plus optional `RDKit` for Schrödinger `CoordGen` 2D layouts) nucleic acid–ligand mapping suite with **zero external DSSR license required**. From any `.pdb` or `.cif` structure, RiboMap automatically detects the nucleic acid architecture (**RNA riboswitch/stem-loop**, **G-Quadruplex**, **B-DNA minor/major groove**, or **B-DNA intercalation**), solves Leontis–Westhof base edges, above/below $\pi$-stacking sandwiches, metal hydration shells, 3D Shrake–Rupley SASA buriedness, and per-atom $\Delta E$ attribution—exporting borderless *Nature* / *Nucleic Acids Research*-grade vector figures.
 
+<div align="center">
+  <img src="assets/ribomap_showcase.gif" alt="RiboMap Diagram Showcase" width="96%" />
+</div>
+
 ---
 
 ## Complete 6-Diagram Publication Plate (`2GDI` TPP Riboswitch)
