@@ -2,7 +2,7 @@
   <img src="assets/ribomap_logo.png" alt="RiboMap — Nucleic Acid Interaction Mapper" width="540" />
 
   <p>
-    <strong>Publication-quality 2D interaction and fold-context mapping for RNA, dsDNA, G-Quadruplex, and chemically modified nucleic acid–ligand complexes.</strong>
+    <strong>Publication-quality 2D interaction maps, 3-view orthographic pocket atlases, tomographic 3D cross-sections, 1 Å PSP cavity lattices, and full-3D binding selectivity analysis for RNA, dsDNA, and G-Quadruplex–ligand complexes.</strong>
   </p>
 
   <p>
@@ -15,10 +15,12 @@
 
 ---
 
-**RiboMap** is a pure-Python (`NumPy + Matplotlib`, plus optional `RDKit` for Schrödinger `CoordGen` 2D layouts) nucleic acid–ligand mapping suite with **zero external DSSR license required**. From any `.pdb` or `.cif` structure, RiboMap automatically detects the nucleic acid architecture (**RNA riboswitch/stem-loop**, **G-Quadruplex**, **B-DNA minor/major groove**, or **B-DNA intercalation**), solves Leontis–Westhof base edges, above/below $\pi$-stacking sandwiches, metal hydration shells, 3D Shrake–Rupley SASA buriedness, and per-atom $\Delta E$ attribution—exporting borderless *Nature* / *Nucleic Acids Research*-grade vector figures.
+**RiboMap** is a pure-Python (`NumPy + Matplotlib`, plus optional `RDKit` for Schrödinger `CoordGen` 2D layouts) nucleic acid–ligand mapping suite with **zero external DSSR, PyMOL, or Blender required**. From any `.pdb` or `.cif` structure, RiboMap automatically detects the nucleic acid architecture (**RNA riboswitch/stem-loop**, **G-Quadruplex**, **B-DNA minor/major groove**, or **B-DNA intercalation**) and generates borderless *Nature* / *Nucleic Acids Research*-grade figures across **11 diagram modes** — including 3-part nucleotide 2D maps, 3-view orthographic pocket atlases, tomographic 3D cross-sections, 1 Å PSP pocket lattices with pairwise force-field $\Delta E$, and full-3D fold binding selectivity profiles.
 
 <div align="center">
-  <img src="assets/ribomap_showcase.gif" alt="RiboMap Diagram Showcase" width="96%" />
+  <img src="assets/ribomap_showcase.gif" alt="RiboMap — All 37 Publication Diagrams Showcase" width="100%" />
+  <br/>
+  <sub><em>Live showcase cycling through all 37 borderless RiboMap diagrams across RNA riboswitch (<code>2GDI</code>), telomeric G-quadruplex (<code>3CE5</code>), B-DNA minor groove (<code>264D</code>), and B-DNA intercalation (<code>1D12</code>).</em></sub>
 </div>
 
 ---
