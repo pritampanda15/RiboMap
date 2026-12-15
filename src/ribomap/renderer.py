@@ -27,6 +27,7 @@ from ribomap.fold_renderer import render_fold_context
 from ribomap.lattice import render_pocket_lattice
 from ribomap.layout import NodeLayout, PocketLayout, compute_pocket_layout
 from ribomap.section import render_tomographic_section
+from ribomap.selectivity import render_selectivity_figure
 from ribomap.models import (
     AnalysisResult,
     BindingMode,
@@ -100,6 +101,14 @@ class RiboMapRenderer:
 
         if mode == "lattice":
             return render_pocket_lattice(
+                result=result,
+                output_path=output_path,
+                theme=t,
+                dpi=dpi,
+            )
+
+        if mode == "selectivity":
+            return render_selectivity_figure(
                 result=result,
                 output_path=output_path,
                 theme=t,
@@ -228,7 +237,7 @@ class RiboMapRenderer:
         else:
             raise ValueError(
                 f"Unknown diagrams mode '{diagrams}'. Choose from: "
-                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate, atlas, section, lattice."
+                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate, atlas, section, lattice, selectivity."
             )
 
         # 1. Optional compact header ONLY if user explicitly passed a custom --title

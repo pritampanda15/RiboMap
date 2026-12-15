@@ -230,6 +230,49 @@ Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** 
 
 ---
 
+## Full 3D Nucleic Acid Architecture & Binding Selectivity (`--diagrams selectivity`)
+
+Visualizes the **entire 3D folded RNA riboswitch, G-quadruplex, or DNA duplex** alongside a quantitative **6-axis binding selectivity fingerprint** (`RNA 2'-OH Exclusivity`, `Planar π / G-Tetrad`, `3D Cavity Enclosure`, `Ion & Water Coupling`, `Base-Edge Specificity`, `Helical Unwinding`), a **full-length `5' → 3'` sequence selectivity track**, and an offline **Linked 3D + 2D Interactive HTML Explorer** ([`ribomap_3d_selectivity.html`](examples/outputs/ribomap_3d_selectivity.html) · [`docs/3d_selectivity_explorer.html`](docs/3d_selectivity_explorer.html)).
+
+### Cross-Architecture Binding Selectivity Matrix (`render_selectivity_matrix`)
+
+All 4 full 3D nucleic acid folds side-by-side above their quantitative selectivity determinant matrix and overlaid orthogonal fold fingerprints — vector [PDF](examples/outputs/selectivity_matrix.pdf) · [SVG](examples/outputs/selectivity_matrix.svg):
+
+<div align="center">
+  <img src="examples/outputs/selectivity_matrix.png" alt="Cross-Architecture Nucleic Acid Binding Selectivity Matrix" width="96%" />
+</div>
+
+### Individual Full 3D Fold & Selectivity Profiles (`--diagrams selectivity`)
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Full 80-nt RNA Riboswitch — <code>2GDI</code></strong> (<a href="examples/outputs/2gdi_selectivity.pdf">PDF</a>)<br/>
+      <sub>RNA 2'-OH + Dual-Mg<sup>2+</sup> Pyrophosphate Sensor + A43‖HMP‖G42 Sandwich</sub><br/><br/>
+      <img src="examples/outputs/2gdi_selectivity.png" alt="2GDI Full 3D RNA Architecture and Selectivity" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Full 3-Tetrad G-Quadruplex — <code>3CE5</code></strong><br/>
+      <sub>Planar G-Tetrad Footprint (~10×10 Å) + Loop C5-Me Caps + Central K<sup>+</sup> Channel</sub><br/><br/>
+      <img src="examples/outputs/3ce5_selectivity.png" alt="3CE5 Full 3D G-Quadruplex Architecture and Selectivity" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Full 12-bp B-DNA Minor Groove — <code>264D</code></strong><br/>
+      <sub>Narrow A-Tract Groove Curvature + Base-Floor H-Bonds + Displaced Hydration Spine</sub><br/><br/>
+      <img src="examples/outputs/264d_selectivity.png" alt="264D Full 3D B-DNA Minor Groove and Selectivity" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Full B-DNA Intercalation Duplex — <code>1D12</code></strong><br/>
+      <sub>6.4 Å Unwound Base-Pair Intercalation Slot + Minor-Groove dG2 N3 Anchor</sub><br/><br/>
+      <img src="examples/outputs/1d12_selectivity.png" alt="1D12 Full 3D B-DNA Intercalation and Selectivity" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
 ## All 5 PandaMap-Compatible Color Schemes (+ Custom JSON)
 
 Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-format `.json` palette (`colours`, `atom_colours`, `residue_fills`, `ink`, `paper`):
@@ -301,10 +344,12 @@ ribomap examples/structures/2GDI.pdb -o 2gdi_plate.pdf --color-scheme nature --d
 ribomap examples/structures/2GDI.pdb -o 2gdi_atlas.png --color-scheme nature --diagrams atlas \
     --atlas-html 2gdi_atlas.html
 
-# Obsidian Dark Slab Pocket Atlas, Tomographic 3D Cross-Section & 1 Å PSP Pocket Lattice
+# Obsidian Dark Slab Pocket Atlas, Tomographic 3D Cross-Section, 1 Å PSP Lattice & Full 3D Selectivity
 ribomap examples/structures/2GDI.pdb -o 2gdi_atlas_obsidian.png --theme dark --diagrams atlas
 ribomap examples/structures/2GDI.pdb -o 2gdi_section.pdf --color-scheme nature --diagrams section --section-color mineral
 ribomap examples/structures/2GDI.pdb -o 2gdi_lattice.pdf --color-scheme nature --diagrams lattice
+ribomap examples/structures/2GDI.pdb -o 2gdi_selectivity.pdf --color-scheme nature --diagrams selectivity \
+    --viewer-3d 2gdi_3d_selectivity.html
 
 # Individual 2D & Fold diagrams (PNG, SVG, or PDF):
 ribomap examples/structures/2GDI.pdb -o 2gdi_modern.png        --diagrams modern        # 1. Modern 2D Pocket Map
@@ -330,10 +375,13 @@ ribomap examples/structures/1D12.pdb -o 1d12_atlas.png --color-scheme nature --d
 from ribomap import (
     analyze_complex,
     export_atlas_html,
+    export_viewer3d_html,
     render_complex,
     render_dna_g4_sheet,
     render_pocket_atlas,
     render_pocket_lattice,
+    render_selectivity_figure,
+    render_selectivity_matrix,
     render_tomographic_section,
 )
 
@@ -345,15 +393,26 @@ fig = render_complex(
     result,
     output_path="2gdi_plate.pdf",
     theme="nature",
-    diagrams="plate",  # modern|pharmacophore|contour|chord|energy|fold|both|plate|atlas|section|lattice
+    diagrams="plate",  # modern|pharmacophore|contour|chord|energy|fold|both|plate|atlas|section|lattice|selectivity
     dpi=300,
 )
 
-# 3-View Orthographic Pocket Atlas + Crosshair HTML + Tomographic Cross-Section + 1 Å PSP Lattice
+# 3-View Pocket Atlas, Crosshair HTML, Tomographic Cross-Section, 1 Å PSP Lattice & Full 3D Selectivity
 render_pocket_atlas(result, output_path="2gdi_atlas.png", theme="nature")
 export_atlas_html(result, output_path="2gdi_atlas.html", theme="nature")
 render_tomographic_section(result, output_path="2gdi_section.png", theme="nature")
 render_pocket_lattice(result, output_path="2gdi_lattice.png", theme="nature")
+render_selectivity_figure(result, output_path="2gdi_selectivity.png", theme="nature")
+
+# Cross-Architecture Binding Selectivity Matrix & Linked 3D+2D Interactive HTML Explorer
+all_folds = [
+    result,
+    analyze_complex("examples/structures/3CE5.pdb"),
+    analyze_complex("examples/structures/264D.pdb"),
+    analyze_complex("examples/structures/1D12.pdb"),
+]
+render_selectivity_matrix(all_folds, output_path="selectivity_matrix.pdf", theme="nature")
+export_viewer3d_html(all_folds, output_path="ribomap_3d_selectivity.html", theme="nature")
 
 # 3-Mode DNA & G-Quadruplex Nature Double-Column (183 mm) comparison sheet
 dna_results = [

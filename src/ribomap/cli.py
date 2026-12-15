@@ -14,6 +14,7 @@ from ribomap.html_export import export_interactive_html
 from ribomap.renderer import RiboMapRenderer
 from ribomap.report import export_csv, export_json
 from ribomap.themes import THEMES
+from ribomap.viewer3d import export_viewer3d_html
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -74,12 +75,14 @@ def build_parser() -> argparse.ArgumentParser:
             "atlas",
             "section",
             "lattice",
+            "selectivity",
         ],
         help=(
             "Diagram style to render: modern/pocket, pharmacophore, contour, chord, "
             "energy, fold, both (modern + fold), plate (2x3 all 6 diagrams), "
             "atlas (3-view orthographic pocket atlas), section (tomographic 3D cross-section), "
-            "or lattice (1A PSP pocket lattice & force-field energy attribution). Default: both."
+            "lattice (1A PSP pocket lattice & force-field energy attribution), or "
+            "selectivity (full 3D fold + 6-axis selectivity fingerprint + 5'->3' sequence track). Default: both."
         ),
     )
     parser.add_argument(
@@ -93,6 +96,12 @@ def build_parser() -> argparse.ArgumentParser:
         dest="atlas_html",
         default=None,
         help="Optional path to export the interactive 3-axis synchronized crosshair Pocket Atlas HTML.",
+    )
+    parser.add_argument(
+        "--viewer-3d",
+        dest="viewer_3d",
+        default=None,
+        help="Optional path to export the offline interactive linked 3D full-structure + 2D selectivity HTML viewer.",
     )
     parser.add_argument(
         "--assembly",
@@ -187,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
         export_csv(result, args.csv_out)
     if args.atlas_html:
         export_atlas_html(result=result, output_path=args.atlas_html, theme=args.theme)
+    if args.viewer_3d:
+        export_viewer3d_html(results=result, output_path=args.viewer_3d, theme=args.theme)
     if args.html_out:
         if args.diagrams == "atlas":
             export_atlas_html(result=result, output_path=args.html_out, theme=args.theme)
