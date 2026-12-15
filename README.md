@@ -132,6 +132,75 @@ RiboMap automatically classifies the nucleic acid architecture and adapts both t
 
 ---
 
+## 3-View Orthographic Pocket Atlas (`--diagrams atlas`)
+
+CAD-style pure-NumPy/Matplotlib engineering blueprints (zero PyMOL or Blender) pairing a **Bathymetric XY Plan View** (1.5 Å depth terraces on a limestone or obsidian slab with **Base / `2'-OH` / PO<sub>4</sub><sup>−</sup>** mineral tinting) with **1:1 Å-locked YZ Transverse** and **XZ Longitudinal** elevations, quantitative **3D solid-angle pocket telemetry**, and an offline **synchronized 3-axis crosshair HTML companion** (`--atlas-html`):
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>RNA Riboswitch — <code>2GDI</code> (Limestone Slab)</strong><br/>
+      <sub>81.7% enclosed · 54/46 floor/roof · <a href="examples/outputs/2gdi_atlas.pdf">PDF</a> · <a href="examples/outputs/2gdi_atlas.html">3-Axis Crosshair HTML</a></sub><br/><br/>
+      <img src="examples/outputs/2gdi_atlas.png" alt="2GDI 3-View Orthographic Pocket Atlas Limestone" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>RNA Riboswitch — <code>2GDI</code> (Obsidian Dark Slab)</strong><br/>
+      <sub><code>--diagrams atlas --theme dark</code></sub><br/><br/>
+      <img src="examples/outputs/2gdi_atlas_obsidian.png" alt="2GDI 3-View Orthographic Pocket Atlas Obsidian" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>G-Quadruplex — <code>3CE5</code> (BRACO-19 + 2× K<sup>+</sup> Channel)</strong><br/>
+      <sub>54.1% enclosed · Vertical K<sup>+</sup> channel ions in YZ/XZ · <a href="examples/outputs/3ce5_atlas.html">HTML</a></sub><br/><br/>
+      <img src="examples/outputs/3ce5_atlas.png" alt="3CE5 G-Quadruplex 3-View Pocket Atlas" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>B-DNA Minor Groove — <code>264D</code> (Hoechst 33258)</strong><br/>
+      <sub>75.3% enclosed · U-shaped minor-groove canyon in YZ · <a href="examples/outputs/264d_atlas.html">HTML</a></sub><br/><br/>
+      <img src="examples/outputs/264d_atlas.png" alt="264D Minor Groove 3-View Pocket Atlas" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="top">
+      <strong>B-DNA Intercalation — <code>1D12</code> (Doxorubicin <code>DM2</code> · 6.35 Å Unwound Cavity)</strong><br/>
+      <sub>65.3% enclosed · Base-pair ceiling/floor sandwich + daunosamine groove tail · <a href="examples/outputs/1d12_atlas.html">HTML</a></sub><br/><br/>
+      <img src="examples/outputs/1d12_atlas.png" alt="1D12 Intercalation 3-View Pocket Atlas" width="60%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## Tomographic 3D Pocket Cross-Sections (`--diagrams section`)
+
+Slices directly through the PCA pocket plane in under 1 second, combining whole-nucleic-acid orientation (**`a`**), lifted front-lid ceiling contacts (**`b`**), multi-scale ambient-occlusion architectural cross-section with 2 Å contours (**`c`**), and a 1:1 Å-locked longitudinal canyon depth profile (**`d`**) — vector [PDF](examples/outputs/2gdi_section.pdf):
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>RNA Riboswitch — <code>2GDI</code></strong><br/>
+      <img src="examples/outputs/2gdi_section.png" alt="2GDI Tomographic 3D Cross-Section" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>G-Quadruplex — <code>3CE5</code></strong><br/>
+      <img src="examples/outputs/3ce5_section.png" alt="3CE5 Tomographic 3D Cross-Section" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>B-DNA Minor Groove — <code>264D</code></strong><br/>
+      <img src="examples/outputs/264d_section.png" alt="264D Tomographic 3D Cross-Section" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>B-DNA Intercalation — <code>1D12</code></strong><br/>
+      <img src="examples/outputs/1d12_section.png" alt="1D12 Tomographic 3D Cross-Section" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
 ## All 5 PandaMap-Compatible Color Schemes (+ Custom JSON)
 
 Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-format `.json` palette (`colours`, `atom_colours`, `residue_fills`, `ink`, `paper`):
@@ -199,7 +268,15 @@ pip install -e ".[all]"
 # 2×3 Borderless Publication Plate (all 6 diagrams in one Nature-styled figure)
 ribomap examples/structures/2GDI.pdb -o 2gdi_plate.pdf --color-scheme nature --diagrams plate
 
-# Individual diagrams (PNG, SVG, or PDF):
+# 3-View Orthographic Pocket Atlas + Synchronized 3-Axis Crosshair HTML
+ribomap examples/structures/2GDI.pdb -o 2gdi_atlas.png --color-scheme nature --diagrams atlas \
+    --atlas-html 2gdi_atlas.html
+
+# Obsidian Dark Slab Pocket Atlas & Tomographic 3D Pocket Cross-Section
+ribomap examples/structures/2GDI.pdb -o 2gdi_atlas_obsidian.png --theme dark --diagrams atlas
+ribomap examples/structures/2GDI.pdb -o 2gdi_section.pdf --color-scheme nature --diagrams section --section-color mineral
+
+# Individual 2D & Fold diagrams (PNG, SVG, or PDF):
 ribomap examples/structures/2GDI.pdb -o 2gdi_modern.png        --diagrams modern        # 1. Modern 2D Pocket Map
 ribomap examples/structures/2GDI.pdb -o 2gdi_pharmacophore.png --diagrams pharmacophore # 2. Pharmacophore Feature Map
 ribomap examples/structures/2GDI.pdb -o 2gdi_contour.png       --diagrams contour       # 3. Groove Wall & 3D SASA Contour
@@ -212,15 +289,22 @@ ribomap examples/structures/2GDI.pdb -o 2gdi_plate.svg --color-scheme publicatio
     --html 2gdi_interactive.html --json 2gdi.json --csv 2gdi.csv
 
 # G-Quadruplex (3CE5), B-DNA Minor Groove (264D), B-DNA Intercalation (1D12)
-ribomap examples/structures/3CE5.pdb -o 3ce5_g4.png --color-scheme nature --diagrams both
-ribomap examples/structures/264D.pdb -o 264d_minor_groove.png --color-scheme nature --diagrams both
-ribomap examples/structures/1D12.pdb -o 1d12_intercalation.png --color-scheme nature --diagrams both
+ribomap examples/structures/3CE5.pdb -o 3ce5_atlas.png --color-scheme nature --diagrams atlas
+ribomap examples/structures/264D.pdb -o 264d_atlas.png --color-scheme nature --diagrams atlas
+ribomap examples/structures/1D12.pdb -o 1d12_atlas.png --color-scheme nature --diagrams atlas
 ```
 
 ### Python API
 
 ```python
-from ribomap import analyze_complex, render_complex, render_dna_g4_sheet
+from ribomap import (
+    analyze_complex,
+    export_atlas_html,
+    render_complex,
+    render_dna_g4_sheet,
+    render_pocket_atlas,
+    render_tomographic_section,
+)
 
 result = analyze_complex("examples/structures/2GDI.pdb")
 print(result.binding_mode, result.summary_counts())
@@ -230,9 +314,14 @@ fig = render_complex(
     result,
     output_path="2gdi_plate.pdf",
     theme="nature",
-    diagrams="plate",  # "modern" | "pharmacophore" | "contour" | "chord" | "energy" | "fold" | "both" | "plate"
+    diagrams="plate",  # modern|pharmacophore|contour|chord|energy|fold|both|plate|atlas|section
     dpi=300,
 )
+
+# 3-View Orthographic Pocket Atlas + Synchronized 3-Axis Crosshair HTML + Tomographic Cross-Section
+render_pocket_atlas(result, output_path="2gdi_atlas.png", theme="nature")
+export_atlas_html(result, output_path="2gdi_atlas.html", theme="nature")
+render_tomographic_section(result, output_path="2gdi_section.png", theme="nature")
 
 # 3-Mode DNA & G-Quadruplex Nature Double-Column (183 mm) comparison sheet
 dna_results = [

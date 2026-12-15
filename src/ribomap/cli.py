@@ -9,6 +9,7 @@ import sys
 import matplotlib.pyplot as plt
 
 from ribomap.analyzer import RiboMapAnalyzer
+from ribomap.atlas import export_atlas_html
 from ribomap.html_export import export_interactive_html
 from ribomap.renderer import RiboMapRenderer
 from ribomap.report import export_csv, export_json
@@ -60,11 +61,36 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--diagrams",
         default="both",
-        choices=["modern", "pocket", "pharmacophore", "contour", "chord", "energy", "fold", "both", "plate"],
+        choices=[
+            "modern",
+            "pocket",
+            "pharmacophore",
+            "contour",
+            "chord",
+            "energy",
+            "fold",
+            "both",
+            "plate",
+            "atlas",
+            "section",
+        ],
         help=(
             "Diagram style to render: modern/pocket, pharmacophore, contour, chord, "
-            "energy, fold, both (modern + fold), or plate (2x3 all 6 diagrams). Default: both."
+            "energy, fold, both (modern + fold), plate (2x3 all 6 diagrams), "
+            "atlas (3-view orthographic pocket atlas), or section (tomographic 3D cross-section). Default: both."
         ),
+    )
+    parser.add_argument(
+        "--section-color",
+        default="mineral",
+        choices=["mineral", "monochrome"],
+        help="Surface coloring mode for atlas and tomographic section diagrams (default: mineral).",
+    )
+    parser.add_argument(
+        "--atlas-html",
+        dest="atlas_html",
+        default=None,
+        help="Optional path to export the interactive 3-axis synchronized crosshair Pocket Atlas HTML.",
     )
     parser.add_argument(
         "--assembly",
@@ -129,13 +155,16 @@ def main(argv: list[str] | None = None) -> int:
     out_path = pathlib.Path(args.output) if args.output else pathlib.Path(f"{result.pdb_id.lower()}_ribomap.png")
 
     if out_path.suffix.lower() == ".html":
-        export_interactive_html(
-            result=result,
-            output_path=out_path,
-            theme=args.theme,
-            diagrams=args.diagrams,
-            title=args.title,
-        )
+        if args.diagrams == "atlas":
+            export_atlas_html(result=result, output_path=out_path, theme=args.theme)
+        else:
+            export_interactive_html(
+                result=result,
+                output_path=out_path,
+                theme=args.theme,
+                diagrams=args.diagrams,
+                title=args.title,
+            )
     else:
         renderer = RiboMapRenderer(theme=args.theme)
         fig = renderer.render(
@@ -146,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
             title=args.title,
             show_legend=not args.no_legend,
             show_distances=not args.no_distances,
+            section_color=args.section_color,
         )
         plt.close(fig)
 
@@ -153,14 +183,19 @@ def main(argv: list[str] | None = None) -> int:
         export_json(result, args.json_out)
     if args.csv_out:
         export_csv(result, args.csv_out)
+    if args.atlas_html:
+        export_atlas_html(result=result, output_path=args.atlas_html, theme=args.theme)
     if args.html_out:
-        export_interactive_html(
-            result=result,
-            output_path=args.html_out,
-            theme=args.theme,
-            diagrams=args.diagrams,
-            title=args.title,
-        )
+        if args.diagrams == "atlas":
+            export_atlas_html(result=result, output_path=args.html_out, theme=args.theme)
+        else:
+            export_interactive_html(
+                result=result,
+                output_path=args.html_out,
+                theme=args.theme,
+                diagrams=args.diagrams,
+                title=args.title,
+            )
 
     counts = result.summary_counts()
     print(

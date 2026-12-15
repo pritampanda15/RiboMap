@@ -15,6 +15,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from ribomap.atlas import export_atlas_html, render_pocket_atlas
 from ribomap.biophysics import compute_biophysical_profile
 from ribomap.diagrams import (
     render_chord,
@@ -24,6 +25,7 @@ from ribomap.diagrams import (
 )
 from ribomap.fold_renderer import render_fold_context
 from ribomap.layout import NodeLayout, PocketLayout, compute_pocket_layout
+from ribomap.section import render_tomographic_section
 from ribomap.models import (
     AnalysisResult,
     BindingMode,
@@ -56,6 +58,7 @@ class RiboMapRenderer:
         show_backbone_arcs: bool = True,
         show_pocket_contour: bool = True,
         show_distances: bool = True,
+        section_color: str = "mineral",
     ) -> matplotlib.figure.Figure:
         """Render the RiboMap figure and optionally save to PNG, SVG, or PDF."""
         t = self.theme
@@ -75,6 +78,24 @@ class RiboMapRenderer:
         mode = diagrams.strip().lower()
         if mode == "modern":
             mode = "pocket"
+
+        if mode == "atlas":
+            return render_pocket_atlas(
+                result=result,
+                output_path=output_path,
+                theme=t,
+                dpi=dpi,
+                mineral_tint=(section_color.strip().lower() != "monochrome"),
+            )
+
+        if mode == "section":
+            return render_tomographic_section(
+                result=result,
+                output_path=output_path,
+                theme=t,
+                dpi=dpi,
+                section_color=section_color,
+            )
 
         # True Nature physical figure dimensions (183 mm = 7.20 in double-column,
         # 120 mm = 4.72 in 1.5-column) so 8 pt bold panel letters and 5–7 pt text
@@ -198,7 +219,7 @@ class RiboMapRenderer:
         else:
             raise ValueError(
                 f"Unknown diagrams mode '{diagrams}'. Choose from: "
-                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate."
+                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate, atlas, section."
             )
 
         # 1. Optional compact header ONLY if user explicitly passed a custom --title

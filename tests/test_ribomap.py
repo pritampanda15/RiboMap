@@ -17,6 +17,8 @@ from ribomap import (
     StackingFace,
     THEMES,
     analyze_complex,
+    compute_pocket_volume,
+    export_atlas_html,
     render_complex,
     render_dna_g4_sheet,
 )
@@ -214,12 +216,22 @@ HETATM 22 O O1 . LIG A 99 ? 7.900 4.100 0.000 1.0 10.0 1
                 plt.close(fig)
                 self.assertTrue(out_png.exists() and out_png.stat().st_size > 10_000)
 
-            # Test all 6 standalone diagrams + 2x3 plate + vector SVG & PDF
-            for diag in ("modern", "pharmacophore", "contour", "chord", "energy", "fold", "plate"):
+            # Test all 6 standalone diagrams + 2x3 plate + 3-view atlas + tomographic section + SVG/PDF
+            for diag in ("modern", "pharmacophore", "contour", "chord", "energy", "fold", "plate", "atlas", "section"):
                 out_svg = tmp_dir / f"2gdi_{diag}.svg"
                 fig = render_complex(res, output_path=out_svg, theme="publication", diagrams=diag)
                 plt.close(fig)
                 self.assertIn("<svg", out_svg.read_text(encoding="utf-8"))
+
+            # Test synchronized 3-axis crosshair interactive Pocket Atlas HTML + volumetric telemetry
+            vol = compute_pocket_volume(res)
+            self.assertGreater(vol.telemetry.solid_angle_enclosure_pct, 50.0)
+            atlas_html = export_atlas_html(res, tmp_dir / "2gdi_atlas.html", theme="publication", vol=vol)
+            atlas_txt = atlas_html.read_text(encoding="utf-8")
+            self.assertIn("renderCrosshairs", atlas_txt)
+            self.assertIn("vp-xy", atlas_txt)
+            self.assertIn("vp-yz", atlas_txt)
+            self.assertIn("vp-xz", atlas_txt)
 
             out_pdf = tmp_dir / "2gdi_plate.pdf"
             fig_pdf = render_complex(res, output_path=out_pdf, theme="nature", diagrams="plate")
