@@ -1,13 +1,14 @@
 <div align="center">
-  <img src="assets/ribomap_logo.png" alt="RiboMap — Nucleic Acid Interaction Mapper" width="540" />
+  <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/assets/ribomap_logo.png" alt="RiboMap — Nucleic Acid Interaction Mapper" width="540" />
 
   <p>
     <strong>Publication-quality 2D interaction maps, 3-view orthographic pocket atlases, tomographic 3D cross-sections, 1 Å PSP cavity lattices, and full-3D binding selectivity analysis for RNA, dsDNA, and G-Quadruplex–ligand complexes.</strong>
   </p>
 
   <p>
+    <a href="https://pypi.org/project/ribomap/"><img src="https://img.shields.io/pypi/v/ribomap?color=00A087&style=flat-square" alt="PyPI" /></a>
     <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%2B-3C5488?style=flat-square" alt="Python 3.10+" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-00A087?style=flat-square" alt="MIT License" /></a>
+    <a href="https://github.com/pritampanda15/RiboMap/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-00A087?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/engine-Pure%20Python%20(Zero%20DSSR)-E64B35?style=flat-square" alt="Pure Python Zero DSSR" />
     <img src="https://img.shields.io/badge/export-PNG%20%7C%20SVG%20%7C%20PDF%20%7C%20HTML%20%7C%20JSON-424242?style=flat-square" alt="Exports" />
   </p>
@@ -18,7 +19,7 @@
 **RiboMap** is a pure-Python (`NumPy + Matplotlib`, plus optional `RDKit` for Schrödinger `CoordGen` 2D layouts) nucleic acid–ligand mapping suite with **zero external DSSR, PyMOL, or Blender required**. From any `.pdb` or `.cif` structure, RiboMap automatically detects the nucleic acid architecture (**RNA riboswitch/stem-loop**, **G-Quadruplex**, **B-DNA minor/major groove**, or **B-DNA intercalation**) and generates borderless *Nature* / *Nucleic Acids Research*-grade figures across **11 diagram modes** — including 3-part nucleotide 2D maps, 3-view orthographic pocket atlases, tomographic 3D cross-sections, 1 Å PSP pocket lattices with pairwise force-field $\Delta E$, and full-3D fold binding selectivity profiles.
 
 <div align="center">
-  <img src="assets/ribomap_showcase.gif" alt="RiboMap — All 37 Publication Diagrams Showcase" width="100%" />
+  <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/assets/ribomap_showcase.gif" alt="RiboMap — All 37 Publication Diagrams Showcase" width="100%" />
   <br/>
   <sub><em>Live showcase cycling through all 37 borderless RiboMap diagrams across RNA riboswitch (<code>2GDI</code>), telomeric G-quadruplex (<code>3CE5</code>), B-DNA minor groove (<code>264D</code>), and B-DNA intercalation (<code>1D12</code>).</em></sub>
 </div>
@@ -27,10 +28,10 @@
 
 ## Complete 6-Diagram Publication Plate (`2GDI` TPP Riboswitch)
 
-One command generates all six borderless diagrams (`a–f`) in a single *Nature*-styled 2×3 plate — vector [PDF](examples/outputs/2gdi_plate.pdf) · [SVG](examples/outputs/2gdi_plate.svg) · [6-Tab Interactive HTML](examples/outputs/2gdi_interactive.html):
+One command generates all six borderless diagrams (`a–f`) in a single *Nature*-styled 2×3 plate — vector [PDF](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_plate.pdf) · [SVG](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_plate.svg) · [6-Tab Interactive HTML](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_interactive.html):
 
 <div align="center">
-  <img src="examples/outputs/2gdi_plate.png" alt="RiboMap 2x3 Publication Plate — PDB 2GDI TPP Riboswitch" width="100%" />
+  <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_plate.png" alt="RiboMap 2x3 Publication Plate — PDB 2GDI TPP Riboswitch" width="100%" />
 </div>
 
 ---
@@ -44,36 +45,36 @@ Every panel in the plate can also be exported as a standalone high-resolution fi
     <td width="50%" align="center" valign="top">
       <strong>1. Modern 2D Pocket Map</strong> (<code>--diagrams modern</code>)<br/>
       <sub>3-part tiles (Base · 2'-OH pentagon · PO<sub>4</sub><sup>−</sup> dot), Leontis–Westhof glyphs, above/below π-sandwich, octahedral Mg<sup>2+</sup> shells</sub><br/><br/>
-      <img src="examples/outputs/2gdi_modern.png" alt="2GDI Modern 2D Pocket Map" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_modern.png" alt="2GDI Modern 2D Pocket Map" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>2. RNA Pharmacophore Feature Map</strong> (<code>--diagrams pharmacophore</code>)<br/>
       <sub>LigandScout-style π-intercalation spheres, directional HBD/HBA vectors, cationic/anionic &amp; metal feature centers</sub><br/><br/>
-      <img src="examples/outputs/2gdi_pharmacophore.png" alt="2GDI Pharmacophore Feature Map" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_pharmacophore.png" alt="2GDI Pharmacophore Feature Map" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>3. Groove Wall &amp; 3D SASA Contour</strong> (<code>--diagrams contour</code>)<br/>
       <sub>MOE-style buried pocket wall contours paired with 3D Shrake–Rupley solvent-exposure halos per ligand moiety</sub><br/><br/>
-      <img src="examples/outputs/2gdi_contour.png" alt="2GDI Groove Wall and Solvent Contour" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_contour.png" alt="2GDI Groove Wall and Solvent Contour" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>4. Circos 5'→3' RNA–Ligand Chord</strong> (<code>--diagrams chord</code>)<br/>
       <sub>Sequence-ordered 5'→3' nucleotides &amp; ions linked via weighted Bézier ribbons to ligand chemical moieties</sub><br/><br/>
-      <img src="examples/outputs/2gdi_chord.png" alt="2GDI Circos Chord Diagram" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_chord.png" alt="2GDI Circos Chord Diagram" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>5. Atomic Energy Attribution (ΔE)</strong> (<code>--diagrams energy</code>)<br/>
       <sub>Per-atom stabilizing (−ΔE) vs desolvation (+ΔE) halos alongside ranked residue &amp; metal decomposition bars</sub><br/><br/>
-      <img src="examples/outputs/2gdi_energy.png" alt="2GDI Atomic Energy Attribution" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_energy.png" alt="2GDI Atomic Energy Attribution" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>6. Whole-RNA Fold Context</strong> (<code>--diagrams fold</code>)<br/>
       <sub>Pure-Python stem-loop secondary structure (P1–P6) mapping pocket H-bond, 2'-OH, π-stack, and Mg<sup>2+</sup> sites</sub><br/><br/>
-      <img src="examples/outputs/2gdi_fold.png" alt="2GDI Whole-RNA Fold Context" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_fold.png" alt="2GDI Whole-RNA Fold Context" width="100%" />
     </td>
   </tr>
 </table>
@@ -82,7 +83,7 @@ Every panel in the plate can also be exported as a standalone high-resolution fi
   <summary><strong>View 183 mm Double-Column Pocket + Fold Pair (<code>--diagrams both</code>)</strong></summary>
   <br/>
   <div align="center">
-    <img src="examples/outputs/2gdi_both.png" alt="2GDI Pocket and Whole-RNA Fold Context" width="95%" />
+    <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_both.png" alt="2GDI Pocket and Whole-RNA Fold Context" width="95%" />
   </div>
 </details>
 
@@ -90,10 +91,10 @@ Every panel in the plate can also be exported as a standalone high-resolution fi
 
 ## Universal Nucleic Acid Modes: G-Quadruplex, B-DNA Minor Groove & Intercalation
 
-RiboMap automatically classifies the nucleic acid architecture and adapts both the 2D pocket geometry and companion fold diagram — exportable together in a single 183 mm *Nature* double-column comparison sheet via `render_dna_g4_sheet()` ([PDF](examples/outputs/dna_g4_showcase.pdf) · [SVG](examples/outputs/dna_g4_showcase.svg)):
+RiboMap automatically classifies the nucleic acid architecture and adapts both the 2D pocket geometry and companion fold diagram — exportable together in a single 183 mm *Nature* double-column comparison sheet via `render_dna_g4_sheet()` ([PDF](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/dna_g4_showcase.pdf) · [SVG](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/dna_g4_showcase.svg)):
 
 <div align="center">
-  <img src="examples/outputs/dna_g4_showcase.png" alt="3-Mode DNA and G-Quadruplex Comparison Showcase" width="92%" />
+  <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/dna_g4_showcase.png" alt="3-Mode DNA and G-Quadruplex Comparison Showcase" width="92%" />
 </div>
 
 ### Individual DNA & G-Quadruplex Complexes (Pocket + Fold & 6-Panel Plates)
@@ -105,30 +106,30 @@ RiboMap automatically classifies the nucleic acid architecture and adapts both t
   </tr>
   <tr>
     <td colspan="2" align="left">
-      <strong>G-Quadruplex — PDB <code>3CE5</code></strong> (Human telomeric G4 + BRACO-19 + 2× K<sup>+</sup> square-antiprism channel · <a href="examples/outputs/3ce5_g4.pdf">PDF</a> · <a href="examples/outputs/3ce5_interactive.html">HTML</a>)
+      <strong>G-Quadruplex — PDB <code>3CE5</code></strong> (Human telomeric G4 + BRACO-19 + 2× K<sup>+</sup> square-antiprism channel · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_g4.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_interactive.html">HTML</a>)
     </td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/outputs/3ce5_g4.png" alt="3CE5 G-Quadruplex Pocket and Elevation" width="100%" /></td>
-    <td align="center"><img src="examples/outputs/3ce5_g4_plate.png" alt="3CE5 G-Quadruplex 2x3 Plate" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_g4.png" alt="3CE5 G-Quadruplex Pocket and Elevation" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_g4_plate.png" alt="3CE5 G-Quadruplex 2x3 Plate" width="100%" /></td>
   </tr>
   <tr>
     <td colspan="2" align="left">
-      <strong>B-DNA Minor Groove — PDB <code>264D</code></strong> (d(CGCAAATTTGCG)<sub>2</sub> + Hoechst 33258 + displaced hydration spine · <a href="examples/outputs/264d_minor_groove.pdf">PDF</a> · <a href="examples/outputs/264d_interactive.html">HTML</a>)
+      <strong>B-DNA Minor Groove — PDB <code>264D</code></strong> (d(CGCAAATTTGCG)<sub>2</sub> + Hoechst 33258 + displaced hydration spine · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/264d_minor_groove.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/264d_interactive.html">HTML</a>)
     </td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/outputs/264d_minor_groove.png" alt="264D B-DNA Minor Groove Pocket and Duplex Ladder" width="100%" /></td>
-    <td align="center"><img src="examples/outputs/264d_minor_groove_plate.png" alt="264D B-DNA Minor Groove 2x3 Plate" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_minor_groove.png" alt="264D B-DNA Minor Groove Pocket and Duplex Ladder" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_minor_groove_plate.png" alt="264D B-DNA Minor Groove 2x3 Plate" width="100%" /></td>
   </tr>
   <tr>
     <td colspan="2" align="left">
-      <strong>B-DNA Intercalation — PDB <code>1D12</code></strong> (d(CGATCG)<sub>2</sub> + Doxorubicin <code>DM2</code>, auto <code>BIOMOLECULE 1</code>, 6.41 Å unwound cavity · <a href="examples/outputs/1d12_intercalation.pdf">PDF</a> · <a href="examples/outputs/1d12_interactive.html">HTML</a>)
+      <strong>B-DNA Intercalation — PDB <code>1D12</code></strong> (d(CGATCG)<sub>2</sub> + Doxorubicin <code>DM2</code>, auto <code>BIOMOLECULE 1</code>, 6.41 Å unwound cavity · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/1d12_intercalation.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/1d12_interactive.html">HTML</a>)
     </td>
   </tr>
   <tr>
-    <td align="center"><img src="examples/outputs/1d12_intercalation.png" alt="1D12 B-DNA Intercalation Pocket and Rise Ladder" width="100%" /></td>
-    <td align="center"><img src="examples/outputs/1d12_intercalation_plate.png" alt="1D12 B-DNA Intercalation 2x3 Plate" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_intercalation.png" alt="1D12 B-DNA Intercalation Pocket and Rise Ladder" width="100%" /></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_intercalation_plate.png" alt="1D12 B-DNA Intercalation 2x3 Plate" width="100%" /></td>
   </tr>
 </table>
 
@@ -142,32 +143,32 @@ CAD-style pure-NumPy/Matplotlib engineering blueprints (zero PyMOL or Blender) p
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>RNA Riboswitch — <code>2GDI</code> (Limestone Slab)</strong><br/>
-      <sub>81.7% enclosed · 54/46 floor/roof · <a href="examples/outputs/2gdi_atlas.pdf">PDF</a> · <a href="examples/outputs/2gdi_atlas.html">3-Axis Crosshair HTML</a></sub><br/><br/>
-      <img src="examples/outputs/2gdi_atlas.png" alt="2GDI 3-View Orthographic Pocket Atlas Limestone" width="100%" />
+      <sub>81.7% enclosed · 54/46 floor/roof · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_atlas.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_atlas.html">3-Axis Crosshair HTML</a></sub><br/><br/>
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_atlas.png" alt="2GDI 3-View Orthographic Pocket Atlas Limestone" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>RNA Riboswitch — <code>2GDI</code> (Obsidian Dark Slab)</strong><br/>
       <sub><code>--diagrams atlas --theme dark</code></sub><br/><br/>
-      <img src="examples/outputs/2gdi_atlas_obsidian.png" alt="2GDI 3-View Orthographic Pocket Atlas Obsidian" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_atlas_obsidian.png" alt="2GDI 3-View Orthographic Pocket Atlas Obsidian" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>G-Quadruplex — <code>3CE5</code> (BRACO-19 + 2× K<sup>+</sup> Channel)</strong><br/>
-      <sub>54.1% enclosed · Vertical K<sup>+</sup> channel ions in YZ/XZ · <a href="examples/outputs/3ce5_atlas.html">HTML</a></sub><br/><br/>
-      <img src="examples/outputs/3ce5_atlas.png" alt="3CE5 G-Quadruplex 3-View Pocket Atlas" width="100%" />
+      <sub>54.1% enclosed · Vertical K<sup>+</sup> channel ions in YZ/XZ · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_atlas.html">HTML</a></sub><br/><br/>
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_atlas.png" alt="3CE5 G-Quadruplex 3-View Pocket Atlas" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>B-DNA Minor Groove — <code>264D</code> (Hoechst 33258)</strong><br/>
-      <sub>75.3% enclosed · U-shaped minor-groove canyon in YZ · <a href="examples/outputs/264d_atlas.html">HTML</a></sub><br/><br/>
-      <img src="examples/outputs/264d_atlas.png" alt="264D Minor Groove 3-View Pocket Atlas" width="100%" />
+      <sub>75.3% enclosed · U-shaped minor-groove canyon in YZ · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/264d_atlas.html">HTML</a></sub><br/><br/>
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_atlas.png" alt="264D Minor Groove 3-View Pocket Atlas" width="100%" />
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center" valign="top">
       <strong>B-DNA Intercalation — <code>1D12</code> (Doxorubicin <code>DM2</code> · 6.35 Å Unwound Cavity)</strong><br/>
-      <sub>65.3% enclosed · Base-pair ceiling/floor sandwich + daunosamine groove tail · <a href="examples/outputs/1d12_atlas.html">HTML</a></sub><br/><br/>
-      <img src="examples/outputs/1d12_atlas.png" alt="1D12 Intercalation 3-View Pocket Atlas" width="60%" />
+      <sub>65.3% enclosed · Base-pair ceiling/floor sandwich + daunosamine groove tail · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/1d12_atlas.html">HTML</a></sub><br/><br/>
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_atlas.png" alt="1D12 Intercalation 3-View Pocket Atlas" width="60%" />
     </td>
   </tr>
 </table>
@@ -176,27 +177,27 @@ CAD-style pure-NumPy/Matplotlib engineering blueprints (zero PyMOL or Blender) p
 
 ## Tomographic 3D Pocket Cross-Sections (`--diagrams section`)
 
-Slices directly through the PCA pocket plane in under 1 second, combining whole-nucleic-acid orientation (**`a`**), lifted front-lid ceiling contacts (**`b`**), multi-scale ambient-occlusion architectural cross-section with 2 Å contours (**`c`**), and a 1:1 Å-locked longitudinal canyon depth profile (**`d`**) — vector [PDF](examples/outputs/2gdi_section.pdf):
+Slices directly through the PCA pocket plane in under 1 second, combining whole-nucleic-acid orientation (**`a`**), lifted front-lid ceiling contacts (**`b`**), multi-scale ambient-occlusion architectural cross-section with 2 Å contours (**`c`**), and a 1:1 Å-locked longitudinal canyon depth profile (**`d`**) — vector [PDF](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_section.pdf):
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>RNA Riboswitch — <code>2GDI</code></strong><br/>
-      <img src="examples/outputs/2gdi_section.png" alt="2GDI Tomographic 3D Cross-Section" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_section.png" alt="2GDI Tomographic 3D Cross-Section" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>G-Quadruplex — <code>3CE5</code></strong><br/>
-      <img src="examples/outputs/3ce5_section.png" alt="3CE5 Tomographic 3D Cross-Section" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_section.png" alt="3CE5 Tomographic 3D Cross-Section" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>B-DNA Minor Groove — <code>264D</code></strong><br/>
-      <img src="examples/outputs/264d_section.png" alt="264D Tomographic 3D Cross-Section" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_section.png" alt="264D Tomographic 3D Cross-Section" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>B-DNA Intercalation — <code>1D12</code></strong><br/>
-      <img src="examples/outputs/1d12_section.png" alt="1D12 Tomographic 3D Cross-Section" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_section.png" alt="1D12 Tomographic 3D Cross-Section" width="100%" />
     </td>
   </tr>
 </table>
@@ -205,27 +206,27 @@ Slices directly through the PCA pocket plane in under 1 second, combining whole-
 
 ## 1 Å Cartesian PSP Pocket Lattice & Force-Field ΔE Attribution (`--diagrams lattice`)
 
-Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** alongside **pairwise 3D force-field ΔE attribution** (`H-bond`, `π/vdW`, `Hydro./Sugar`, `Elec./Ion`, `Steric +`) — exposing exact expandable sub-pocket voids for structure-based drug design ([PDF](examples/outputs/2gdi_lattice.pdf)):
+Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** alongside **pairwise 3D force-field ΔE attribution** (`H-bond`, `π/vdW`, `Hydro./Sugar`, `Elec./Ion`, `Steric +`) — exposing exact expandable sub-pocket voids for structure-based drug design ([PDF](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_lattice.pdf)):
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>RNA Riboswitch — <code>2GDI</code> (64 occupied / 24 void nodes)</strong><br/>
-      <img src="examples/outputs/2gdi_lattice.png" alt="2GDI PSP Pocket Lattice and Force-Field Energy" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_lattice.png" alt="2GDI PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>G-Quadruplex — <code>3CE5</code> (145 occupied / 31 void nodes)</strong><br/>
-      <img src="examples/outputs/3ce5_lattice.png" alt="3CE5 PSP Pocket Lattice and Force-Field Energy" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_lattice.png" alt="3CE5 PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>B-DNA Minor Groove — <code>264D</code> (50 occupied / 8 void nodes)</strong><br/>
-      <img src="examples/outputs/264d_lattice.png" alt="264D PSP Pocket Lattice and Force-Field Energy" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_lattice.png" alt="264D PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>B-DNA Intercalation — <code>1D12</code> (84 occupied / 3 void nodes)</strong><br/>
-      <img src="examples/outputs/1d12_lattice.png" alt="1D12 PSP Pocket Lattice and Force-Field Energy" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_lattice.png" alt="1D12 PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
   </tr>
 </table>
@@ -234,14 +235,14 @@ Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** 
 
 ## Full 3D Nucleic Acid Architecture & Binding Selectivity (`--diagrams selectivity`)
 
-Visualizes the **entire 3D folded RNA riboswitch, G-quadruplex, or DNA duplex** alongside a quantitative **6-axis binding selectivity fingerprint** (`RNA 2'-OH Exclusivity`, `Planar π / G-Tetrad`, `3D Cavity Enclosure`, `Ion & Water Coupling`, `Base-Edge Specificity`, `Helical Unwinding`), a **full-length `5' → 3'` sequence selectivity track**, and an offline **Linked 3D + 2D Interactive HTML Explorer** ([`ribomap_3d_selectivity.html`](examples/outputs/ribomap_3d_selectivity.html) · [`docs/3d_selectivity_explorer.html`](docs/3d_selectivity_explorer.html)).
+Visualizes the **entire 3D folded RNA riboswitch, G-quadruplex, or DNA duplex** alongside a quantitative **6-axis binding selectivity fingerprint** (`RNA 2'-OH Exclusivity`, `Planar π / G-Tetrad`, `3D Cavity Enclosure`, `Ion & Water Coupling`, `Base-Edge Specificity`, `Helical Unwinding`), a **full-length `5' → 3'` sequence selectivity track**, and an offline **Linked 3D + 2D Interactive HTML Explorer** ([`ribomap_3d_selectivity.html`](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/ribomap_3d_selectivity.html) · [`docs/3d_selectivity_explorer.html`](https://github.com/pritampanda15/RiboMap/blob/main/docs/3d_selectivity_explorer.html)).
 
 ### Cross-Architecture Binding Selectivity Matrix (`render_selectivity_matrix`)
 
-All 4 full 3D nucleic acid folds side-by-side above their quantitative selectivity determinant matrix and overlaid orthogonal fold fingerprints — vector [PDF](examples/outputs/selectivity_matrix.pdf) · [SVG](examples/outputs/selectivity_matrix.svg):
+All 4 full 3D nucleic acid folds side-by-side above their quantitative selectivity determinant matrix and overlaid orthogonal fold fingerprints — vector [PDF](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/selectivity_matrix.pdf) · [SVG](https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/selectivity_matrix.svg):
 
 <div align="center">
-  <img src="examples/outputs/selectivity_matrix.png" alt="Cross-Architecture Nucleic Acid Binding Selectivity Matrix" width="96%" />
+  <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/selectivity_matrix.png" alt="Cross-Architecture Nucleic Acid Binding Selectivity Matrix" width="96%" />
 </div>
 
 ### Individual Full 3D Fold & Selectivity Profiles (`--diagrams selectivity`)
@@ -249,26 +250,26 @@ All 4 full 3D nucleic acid folds side-by-side above their quantitative selectivi
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <strong>Full 80-nt RNA Riboswitch — <code>2GDI</code></strong> (<a href="examples/outputs/2gdi_selectivity.pdf">PDF</a>)<br/>
+      <strong>Full 80-nt RNA Riboswitch — <code>2GDI</code></strong> (<a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/2gdi_selectivity.pdf">PDF</a>)<br/>
       <sub>RNA 2'-OH + Dual-Mg<sup>2+</sup> Pyrophosphate Sensor + A43‖HMP‖G42 Sandwich</sub><br/><br/>
-      <img src="examples/outputs/2gdi_selectivity.png" alt="2GDI Full 3D RNA Architecture and Selectivity" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_selectivity.png" alt="2GDI Full 3D RNA Architecture and Selectivity" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>Full 3-Tetrad G-Quadruplex — <code>3CE5</code></strong><br/>
       <sub>Planar G-Tetrad Footprint (~10×10 Å) + Loop C5-Me Caps + Central K<sup>+</sup> Channel</sub><br/><br/>
-      <img src="examples/outputs/3ce5_selectivity.png" alt="3CE5 Full 3D G-Quadruplex Architecture and Selectivity" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_selectivity.png" alt="3CE5 Full 3D G-Quadruplex Architecture and Selectivity" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <strong>Full 12-bp B-DNA Minor Groove — <code>264D</code></strong><br/>
       <sub>Narrow A-Tract Groove Curvature + Base-Floor H-Bonds + Displaced Hydration Spine</sub><br/><br/>
-      <img src="examples/outputs/264d_selectivity.png" alt="264D Full 3D B-DNA Minor Groove and Selectivity" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/264d_selectivity.png" alt="264D Full 3D B-DNA Minor Groove and Selectivity" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
       <strong>Full B-DNA Intercalation Duplex — <code>1D12</code></strong><br/>
       <sub>6.4 Å Unwound Base-Pair Intercalation Slot + Minor-Groove dG2 N3 Anchor</sub><br/><br/>
-      <img src="examples/outputs/1d12_selectivity.png" alt="1D12 Full 3D B-DNA Intercalation and Selectivity" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/1d12_selectivity.png" alt="1D12 Full 3D B-DNA Intercalation and Selectivity" width="100%" />
     </td>
   </tr>
 </table>
@@ -283,27 +284,27 @@ Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-forma
   <tr>
     <td width="50%" align="center">
       <strong><code>publication</code> / <code>nature</code></strong> (Strict NPG Palette)<br/>
-      <img src="examples/outputs/2gdi_publication.png" alt="Publication / Nature Theme" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_publication.png" alt="Publication / Nature Theme" width="100%" />
     </td>
     <td width="50%" align="center">
       <strong><code>default</code></strong> (PandaMap Classic ColorBrewer)<br/>
-      <img src="examples/outputs/2gdi_default.png" alt="Default ColorBrewer Theme" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_default.png" alt="Default ColorBrewer Theme" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <strong><code>colorblind</code></strong> (Okabe–Ito CVD-Safe)<br/>
-      <img src="examples/outputs/2gdi_colorblind.png" alt="Colorblind Okabe-Ito Theme" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_colorblind.png" alt="Colorblind Okabe-Ito Theme" width="100%" />
     </td>
     <td width="50%" align="center">
       <strong><code>monochrome</code></strong> (Grayscale Journal Print)<br/>
-      <img src="examples/outputs/2gdi_monochrome.png" alt="Monochrome Print Theme" width="100%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_monochrome.png" alt="Monochrome Print Theme" width="100%" />
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
       <strong><code>dark</code></strong> (Restrained Mineral-Ink Keynote Theme)<br/>
-      <img src="examples/outputs/2gdi_dark.png" alt="Dark Keynote Theme" width="58%" />
+      <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_dark.png" alt="Dark Keynote Theme" width="58%" />
     </td>
   </tr>
 </table>
@@ -328,11 +329,17 @@ Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-forma
 ### Install
 
 ```bash
-git clone https://github.com/pritampanda15/RiboMap.git
-cd RiboMap
-pip install -e .
+pip install ribomap
 
 # With RDKit for Schrödinger CoordGen 2D ligand layouts (recommended):
+pip install "ribomap[all]"
+```
+
+Or install from source:
+
+```bash
+git clone https://github.com/pritampanda15/RiboMap.git
+cd RiboMap
 pip install -e ".[all]"
 ```
 
@@ -429,7 +436,7 @@ fig_dna = render_dna_g4_sheet(dna_results, output_path="dna_g4_showcase.pdf", th
 
 ## Included Real PDB Benchmarks
 
-Benchmark structures in [`examples/structures/`](examples/structures/) (obtained from the [RCSB Protein Data Bank](https://www.rcsb.org/), CC0 1.0 Public Domain — see [`.licenses/pdb_database_LICENSE.txt`](.licenses/pdb_database_LICENSE.txt)):
+Benchmark structures in [`examples/structures/`](https://github.com/pritampanda15/RiboMap/blob/main/examples/structures/) (obtained from the [RCSB Protein Data Bank](https://www.rcsb.org/), CC0 1.0 Public Domain — see [`.licenses/pdb_database_LICENSE.txt`](https://github.com/pritampanda15/RiboMap/blob/main/.licenses/pdb_database_LICENSE.txt)):
 
 1. **`2GDI`** — *E. coli thiM* TPP riboswitch + Thiamine Pyrophosphate + $2\times\text{Mg}^{2+}$ (**RNA Pocket / Riboswitch**)
 2. **`3CE5`** — Human telomeric G-quadruplex + BRACO-19 + $2\times\text{K}^{+}$ (**G-Quadruplex**)
@@ -448,4 +455,4 @@ python3 -m unittest discover -s tests -v
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://github.com/pritampanda15/RiboMap/blob/main/LICENSE).

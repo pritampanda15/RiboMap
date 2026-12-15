@@ -1,0 +1,9 @@
+include README.md
+include LICENSE
+include pyproject.toml
+recursive-include src/ribomap *.py
+recursive-include tests *.py
+prune assets
+prune docs
+prune examples
+global-exclude *.pyc *.pyo __pycache__ .DS_Store
