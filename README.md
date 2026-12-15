@@ -6,6 +6,7 @@
   </p>
 
   <p>
+    <a href="https://colab.research.google.com/github/pritampanda15/RiboMap/blob/main/notebooks/RiboMap_Colab_Showcase.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a>
     <a href="https://pypi.org/project/ribomap/"><img src="https://img.shields.io/pypi/v/ribomap?color=00A087&style=flat-square" alt="PyPI" /></a>
     <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%2B-3C5488?style=flat-square" alt="Python 3.10+" /></a>
     <a href="https://github.com/pritampanda15/RiboMap/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-00A087?style=flat-square" alt="MIT License" /></a>
@@ -325,6 +326,10 @@ Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-forma
 ---
 
 ## Quick Start
+
+### Run Instantly in Google Colab (All 11 Modes + Your Own PDB)
+
+<a href="https://colab.research.google.com/github/pritampanda15/RiboMap/blob/main/notebooks/RiboMap_Colab_Showcase.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" /></a> &nbsp; Launch [`notebooks/RiboMap_Colab_Showcase.ipynb`](https://github.com/pritampanda15/RiboMap/blob/main/notebooks/RiboMap_Colab_Showcase.ipynb) in Google Colab to inspect all pre-rendered RNA, G-Quadruplex, and DNA figures or run RiboMap on any PDB ID / uploaded `.pdb` or `.cif` file with zero local setup.
 
 ### Install
 
