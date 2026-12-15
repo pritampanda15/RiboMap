@@ -87,21 +87,55 @@ class TestRealPDBBenchmarks(unittest.TestCase):
         res = analyze_complex(STRUCTURES_DIR / "3CE5.pdb")
         self.assertEqual(res.pdb_id, "3CE5")
         self.assertEqual(res.na_type, NucleicAcidType.DNA)
+        self.assertEqual(res.assembly_used, "bio1")  # Auto-expanded author BIOMOLECULE 1 dimer
         self.assertEqual(res.binding_mode, BindingMode.G_QUADRUPLEX)
         self.assertEqual(res.ligand.resname, "BRA")
 
-        # 3 stacked G-tetrads + 2 central K+ square-antiprism ions
-        self.assertEqual(len(res.g_tetrads), 3)
+        # 6 stacked G-tetrads (3+3 dimeric sandwich) + 4 central K+ square-antiprism ions
+        self.assertEqual(len(res.g_tetrads), 6)
         for tet in res.g_tetrads:
             self.assertEqual(len(tet.nucleotide_uids), 4)
             self.assertLess(tet.planarity_rmsd, 0.5)
         k_ions = [m for m in res.metals if m.element == "K"]
-        self.assertEqual(len(k_ions), 2)
+        self.assertEqual(len(k_ions), 4)
         self.assertTrue(all(m.geometry == "square-antiprism" for m in k_ions))
+
+        # Symmetry-copy capping loop residues (T1*, A2*, T13*, A14*) captured in binding pocket
+        self.assertTrue({"A*:1", "A*:2", "B*:13", "B*:14"}.issubset(set(res.pocket_nt_uids)))
+
+        # Explicit --assembly asu preserves single-quadruplex ASU monomer (3 tetrads, 2 K+ ions)
+        res_asu = analyze_complex(STRUCTURES_DIR / "3CE5.pdb", assembly="asu")
+        self.assertEqual(res_asu.assembly_used, "asu")
+        self.assertEqual(len(res_asu.g_tetrads), 3)
+        self.assertEqual(len([m for m in res_asu.metals if m.element == "K"]), 2)
 
         # Thymine C5-methyl contacts detected
         c5m = [ix for ix in res.interactions if ix.interaction_type == InteractionType.C5_METHYL]
         self.assertGreaterEqual(len(c5m), 1)
+
+    def test_3ce5_atlas_no_out_of_bounds_ion_labels(self) -> None:
+        import matplotlib.pyplot as plt
+        from ribomap.atlas import render_pocket_atlas
+        from ribomap.volumetric import compute_pocket_volume
+
+        res = analyze_complex(STRUCTURES_DIR / "3CE5.pdb")
+        vol = compute_pocket_volume(res)
+        self.assertGreater(vol.telemetry.solid_angle_enclosure_pct, 75.0)
+        fig = render_pocket_atlas(res, vol=vol)
+        try:
+            # First three axes are Panels a (XY), b (YZ), c (XZ): verify no data-coord text sits outside limits
+            for ax in fig.axes[:3]:
+                x0, x1 = sorted(ax.get_xlim())
+                y0, y1 = sorted(ax.get_ylim())
+                for txt in ax.texts:
+                    if txt.get_transform() == ax.transData:
+                        tx, ty = txt.get_position()
+                        self.assertGreaterEqual(tx, x0)
+                        self.assertLessEqual(tx, x1)
+                        self.assertGreaterEqual(ty, y0)
+                        self.assertLessEqual(ty, y1)
+        finally:
+            plt.close(fig)
 
     def test_1d12_doxorubicin_dna_intercalation(self) -> None:
         res = analyze_complex(STRUCTURES_DIR / "1D12.pdb")

@@ -118,12 +118,14 @@ def _compute_pca_frame(result: AnalysisResult) -> tuple[np.ndarray, np.ndarray]:
         ex, ey, ez = np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, 1.0])
 
     # Mode-specific biological alignment refinements:
-    # 1) G-Quadruplex: lock Z strictly to the mean G-tetrad stacking normal pointing TOWARD the ligand!
+    # 1) G-Quadruplex: lock Z strictly to the closest G-tetrad stacking normal pointing TOWARD the ligand!
+    #    Using the closest tetrad (rather than mean of all tetrads) keeps the primary end-stacked G4
+    #    as the pocket floor (z < 0) and any symmetry-mate capping G4 as the roof (z > 0).
     if result.binding_mode == BindingMode.G_QUADRUPLEX and result.g_tetrads:
-        n_tet = result.g_tetrads[0].normal.astype(float)
+        closest_tet = min(result.g_tetrads, key=lambda t: float(np.linalg.norm(t.centroid - origin)))
+        n_tet = closest_tet.normal.astype(float)
         n_tet = n_tet / (float(np.linalg.norm(n_tet)) + 1e-8)
-        tet_center = np.mean([t.centroid for t in result.g_tetrads], axis=0)
-        if float(np.dot(origin - tet_center, n_tet)) < 0:
+        if float(np.dot(origin - closest_tet.centroid, n_tet)) < 0:
             n_tet = -n_tet
         ez = n_tet
         # Project principal ligand axis orthogonal to tetrad normal -> ex
@@ -476,11 +478,20 @@ def compute_pocket_volume(
     z_lo = float(lig_xyz[:, 2].min()) - pad_z
     z_hi = float(lig_xyz[:, 2].max()) + pad_z
 
-    # For G-Quadruplex, extend z_lo to comfortably include all 3 stacked G-tetrads!
+    # For G-Quadruplex, extend z_lo to include the primary floor G-tetrads and cap z_hi cleanly
+    # around any symmetry-mate capping roof without over-stretching the voxel box across a full dimer!
     if result.binding_mode == BindingMode.G_QUADRUPLEX and result.g_tetrads:
-        tet_z = [_to_pca(t.centroid.reshape(1, 3))[0, 2] for t in result.g_tetrads]
-        z_lo = min(z_lo, float(min(tet_z)) - 3.0)
-        z_hi = max(z_hi, float(lig_xyz[:, 2].max()) + 4.0)
+        tet_z = [float(_to_pca(t.centroid.reshape(1, 3))[0, 2]) for t in result.g_tetrads]
+        floor_tz = [tz for tz in tet_z if -12.5 <= tz <= 0.5]
+        roof_tz = [tz for tz in tet_z if 0.5 < tz <= 12.5]
+        if floor_tz:
+            z_lo = min(z_lo, float(min(floor_tz)) - 2.8)
+        else:
+            z_lo = min(z_lo, float(min(tet_z)) - 2.8)
+        if roof_tz:
+            z_hi = max(z_hi, min(float(min(roof_tz)) + 2.8, 11.2))
+        else:
+            z_hi = max(z_hi, float(lig_xyz[:, 2].max()) + 4.0)
     elif result.binding_mode == BindingMode.DNA_INTERCALATION and result.intercalation_sites:
         # Ensure both flanking ceiling & floor base pairs sit cleanly inside Z window!
         z_lo = min(z_lo, -6.8)

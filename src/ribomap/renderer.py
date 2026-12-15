@@ -510,8 +510,8 @@ class RiboMapRenderer:
     def _mode_annotation_line(result: AnalysisResult) -> str:
         if result.sandwiches:
             sw = result.sandwiches[0]
-            ab = "/".join(result.nucleotides[u].short_label for u in sw.above_nts)
-            bl = "/".join(result.nucleotides[u].short_label for u in sw.below_nts)
+            ab = "/".join(result.nucleotides[u].display_label for u in sw.above_nts)
+            bl = "/".join(result.nucleotides[u].display_label for u in sw.below_nts)
             return rf"$\pi$-Sandwich: {ab} || {sw.ligand_ring_label} || {bl}"
         if result.binding_mode == BindingMode.G_QUADRUPLEX:
             return r"Cyclic Hoogsteen–WC G-quartet + central $\mathrm{K^+}$"

@@ -144,6 +144,11 @@ class Nucleotide:
         return f"{prefix}{self.base_code}{self.resseq}{ic}"
 
     @property
+    def display_label(self) -> str:
+        """Compact label marking crystallographic symmetry mates with '*'."""
+        return f"{self.short_label}*" if self.symmetry_mate else self.short_label
+
+    @property
     def full_label(self) -> str:
         return f"{self.short_label} ({self.chain_id})"
 

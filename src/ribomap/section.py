@@ -189,7 +189,7 @@ def _draw_lifted_lid_panel(
         ax.text(
             u0,
             v0,
-            nt.short_label,
+            nt.display_label,
             fontsize=5.1,
             fontfamily="Courier",
             fontweight="bold",
@@ -205,6 +205,7 @@ def _draw_lifted_lid_panel(
                 alpha=0.90,
             ),
             zorder=15,
+            clip_on=True,
         )
 
     if not lid_nts:

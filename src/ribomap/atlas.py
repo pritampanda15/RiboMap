@@ -318,15 +318,36 @@ def _draw_3d_ligand_projected(
             zorder=8,
         )
 
-    # Metal ions (Mg2+, K+, Na+, Pt2+) as crisp double-ring spheres!
-    for m_uid, elem, chg, m_xyz in vol.metal_xyz:
-        u, v = float(m_xyz[u_idx]), float(m_xyz[v_idx])
+    # Metal ions (Mg2+, K+, Na+, Pt2+) as crisp double-ring spheres — strictly clipped to 3D slab & viewport!
+    xlim_lo, xlim_hi = ax.get_xlim()
+    ylim_lo, ylim_hi = ax.get_ylim()
+    x_min_v, x_max_v = min(xlim_lo, xlim_hi), max(xlim_lo, xlim_hi)
+    y_min_v, y_max_v = min(ylim_lo, ylim_hi), max(ylim_lo, ylim_hi)
+    slab_bounds = (vol.bounds_x, vol.bounds_y, vol.bounds_z)
+    w_lo, w_hi = slab_bounds[w_idx]
+    w_cut_ref = vol.proj_xy.w_cut if (u_idx == 0 and v_idx == 1) else 0.0
+
+    # Sort metals by distance to the active cut plane so nearer ions win on collinear XY overlaps
+    sorted_metals = sorted(vol.metal_xyz, key=lambda item: abs(float(item[3][w_idx]) - w_cut_ref))
+    drawn_metal_uv: list[tuple[float, float]] = []
+    for m_uid, elem, chg, m_xyz in sorted_metals:
+        u, v, w = float(m_xyz[u_idx]), float(m_xyz[v_idx]), float(m_xyz[w_idx])
+        if not (w_lo <= w <= w_hi):
+            continue
+        # In XY plan view (front lid lifted at z_cut), omit deep ceiling ions that belong to the removed lid
+        if u_idx == 0 and v_idx == 1 and w > vol.proj_xy.w_cut + 1.5:
+            continue
+        if not (x_min_v + 0.55 <= u <= x_max_v - 0.55 and y_min_v + 0.55 <= v <= y_max_v - 0.55):
+            continue
+        if any(math.hypot(u - du, v - dv) < 1.05 for du, dv in drawn_metal_uv):
+            continue
+        drawn_metal_uv.append((u, v))
         fc, ec = theme.metal_colors.get(elem, ("#F2ECEE", "#3D1B24"))
         ax.add_patch(
-            mpatches.Circle((u, v), radius=0.80, facecolor=fc, edgecolor=ec, linewidth=1.05, zorder=14)
+            mpatches.Circle((u, v), radius=0.80, facecolor=fc, edgecolor=ec, linewidth=1.05, zorder=14, clip_on=True)
         )
         ax.add_patch(
-            mpatches.Circle((u, v), radius=0.63, facecolor="none", edgecolor=ec, linewidth=0.45, alpha=0.5, zorder=14)
+            mpatches.Circle((u, v), radius=0.63, facecolor="none", edgecolor=ec, linewidth=0.45, alpha=0.5, zorder=14, clip_on=True)
         )
         ion_txt = {
             "MG": r"$\mathrm{Mg^{2+}}$",
@@ -334,11 +355,26 @@ def _draw_3d_ligand_projected(
             "NA": r"$\mathrm{Na^+}$",
             "PT": r"$\mathrm{Pt^{2+}}$",
         }.get(elem, elem.capitalize())
-        ax.text(u, v - 0.03, ion_txt, fontsize=5.0, fontweight="bold", color=ec, ha="center", va="center", zorder=15)
+        ax.text(
+            u,
+            v - 0.03,
+            ion_txt,
+            fontsize=5.0,
+            fontweight="bold",
+            color=ec,
+            ha="center",
+            va="center",
+            zorder=15,
+            clip_on=True,
+        )
 
-    # Direct bridging crystallographic waters
+    # Direct bridging crystallographic waters — strictly clipped to 3D slab & viewport!
     for _, w_lbl, w_xyz in vol.water_xyz:
-        u, v = float(w_xyz[u_idx]), float(w_xyz[v_idx])
+        u, v, w = float(w_xyz[u_idx]), float(w_xyz[v_idx]), float(w_xyz[w_idx])
+        if not (w_lo <= w <= w_hi):
+            continue
+        if not (x_min_v + 0.35 <= u <= x_max_v - 0.35 and y_min_v + 0.35 <= v <= y_max_v - 0.35):
+            continue
         ax.add_patch(
             mpatches.Circle(
                 (u, v),
@@ -347,9 +383,21 @@ def _draw_3d_ligand_projected(
                 edgecolor=theme.water_stroke,
                 linewidth=0.75,
                 zorder=13,
+                clip_on=True,
             )
         )
-        ax.text(u, v, "W", fontsize=5.0, fontweight="bold", color=theme.water_stroke, ha="center", va="center", zorder=14)
+        ax.text(
+            u,
+            v,
+            "W",
+            fontsize=5.0,
+            fontweight="bold",
+            color=theme.water_stroke,
+            ha="center",
+            va="center",
+            zorder=14,
+            clip_on=True,
+        )
 
 
 def _draw_pocket_nt_callouts(
@@ -453,7 +501,7 @@ def _draw_pocket_nt_callouts(
         ax.text(
             cu,
             cv,
-            nt.short_label,
+            nt.display_label,
             fontsize=5.2,
             fontfamily="Courier",
             fontweight="bold",
@@ -469,6 +517,7 @@ def _draw_pocket_nt_callouts(
                 alpha=0.92,
             ),
             zorder=16,
+            clip_on=True,
         )
 
 

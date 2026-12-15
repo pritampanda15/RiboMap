@@ -107,7 +107,7 @@ RiboMap automatically classifies the nucleic acid architecture and adapts both t
   </tr>
   <tr>
     <td colspan="2" align="left">
-      <strong>G-Quadruplex — PDB <code>3CE5</code></strong> (Human telomeric G4 + BRACO-19 + 2× K<sup>+</sup> square-antiprism channel · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_g4.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_interactive.html">HTML</a>)
+      <strong>G-Quadruplex — PDB <code>3CE5</code></strong> (Human telomeric G4 dimer + BRACO-19 + 4× K<sup>+</sup> square-antiprism channel, auto <code>BIOMOLECULE 1</code> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_g4.pdf">PDF</a> · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_interactive.html">HTML</a>)
     </td>
   </tr>
   <tr>
@@ -155,8 +155,8 @@ CAD-style pure-NumPy/Matplotlib engineering blueprints (zero PyMOL or Blender) p
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
-      <strong>G-Quadruplex — <code>3CE5</code> (BRACO-19 + 2× K<sup>+</sup> Channel)</strong><br/>
-      <sub>54.1% enclosed · Vertical K<sup>+</sup> channel ions in YZ/XZ · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_atlas.html">HTML</a></sub><br/><br/>
+      <strong>G-Quadruplex — <code>3CE5</code> (BRACO-19 Dimeric Sandwich · 4× K<sup>+</sup> Channel)</strong><br/>
+      <sub>79.5% enclosed · 50/50 floor/roof · Stacked G4 dimer &amp; K<sup>+</sup> channels in YZ/XZ · <a href="https://github.com/pritampanda15/RiboMap/blob/main/examples/outputs/3ce5_atlas.html">HTML</a></sub><br/><br/>
       <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_atlas.png" alt="3CE5 G-Quadruplex 3-View Pocket Atlas" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
@@ -216,7 +216,7 @@ Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** 
       <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_lattice.png" alt="2GDI PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
-      <strong>G-Quadruplex — <code>3CE5</code> (145 occupied / 31 void nodes)</strong><br/>
+      <strong>G-Quadruplex — <code>3CE5</code> (130 occupied / 78 void nodes)</strong><br/>
       <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_lattice.png" alt="3CE5 PSP Pocket Lattice and Force-Field Energy" width="100%" />
     </td>
   </tr>
@@ -256,8 +256,8 @@ All 4 full 3D nucleic acid folds side-by-side above their quantitative selectivi
       <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/2gdi_selectivity.png" alt="2GDI Full 3D RNA Architecture and Selectivity" width="100%" />
     </td>
     <td width="50%" align="center" valign="top">
-      <strong>Full 3-Tetrad G-Quadruplex — <code>3CE5</code></strong><br/>
-      <sub>Planar G-Tetrad Footprint (~10×10 Å) + Loop C5-Me Caps + Central K<sup>+</sup> Channel</sub><br/><br/>
+      <strong>Full 6-Tetrad G-Quadruplex Dimer — <code>3CE5</code></strong><br/>
+      <sub>Dimeric G-Tetrad Sandwich (3+3) + Symmetry-Mate T-A* Cap + 4× Central K<sup>+</sup> Channel</sub><br/><br/>
       <img src="https://raw.githubusercontent.com/pritampanda15/RiboMap/main/examples/outputs/3ce5_selectivity.png" alt="3CE5 Full 3D G-Quadruplex Architecture and Selectivity" width="100%" />
     </td>
   </tr>
@@ -444,7 +444,7 @@ fig_dna = render_dna_g4_sheet(dna_results, output_path="dna_g4_showcase.pdf", th
 Benchmark structures in [`examples/structures/`](https://github.com/pritampanda15/RiboMap/blob/main/examples/structures/) (obtained from the [RCSB Protein Data Bank](https://www.rcsb.org/), CC0 1.0 Public Domain — see [`.licenses/pdb_database_LICENSE.txt`](https://github.com/pritampanda15/RiboMap/blob/main/.licenses/pdb_database_LICENSE.txt)):
 
 1. **`2GDI`** — *E. coli thiM* TPP riboswitch + Thiamine Pyrophosphate + $2\times\text{Mg}^{2+}$ (**RNA Pocket / Riboswitch**)
-2. **`3CE5`** — Human telomeric G-quadruplex + BRACO-19 + $2\times\text{K}^{+}$ (**G-Quadruplex**)
+2. **`3CE5`** — Human telomeric G-quadruplex dimer + BRACO-19 + $4\times\text{K}^{+}$ (**G-Quadruplex**, auto `BIOMOLECULE 1`)
 3. **`264D`** — d(CGCAAATTTGCG)₂ + Hoechst 33258 (**B-DNA Minor Groove**)
 4. **`1D12`** — d(CGATCG)₂ + Doxorubicin / Adriamycin `DM2` (**B-DNA Intercalation**, auto `BIOMOLECULE 1`)
 

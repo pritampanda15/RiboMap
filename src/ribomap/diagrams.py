@@ -309,7 +309,7 @@ def render_pharmacophore(
         if ix.interaction_type == InteractionType.PI_STACKING and ix.ligand_ring_idx is not None:
             nt = result.nucleotides[ix.nt_uid]
             tag = "top" if ix.stacking_face.value == "above" else "bot"
-            stack_by_ring[ix.ligand_ring_idx].append(f"{nt.short_label} ({tag})")
+            stack_by_ring[ix.ligand_ring_idx].append(f"{nt.display_label} ({tag})")
 
     for r_idx, nts in stack_by_ring.items():
         r_pts = pts[lig.rings[r_idx].atom_indices]
@@ -429,7 +429,7 @@ def render_pharmacophore(
         ax.add_patch(mpatches.Circle((mp[0], mp[1]), radius=0.46, facecolor=fc, edgecolor=ec, lw=1.2, zorder=13))
         ax.text(mp[0], mp[1], ion_math, fontsize=6.0 if not compact else 5.2, fontweight="bold", color=ec, ha="center", va="center", zorder=14)
         feature_obstacles.append(mp)
-        na_names = sorted({result.nucleotides[u].short_label for m in result.metals for u, _, _, _ in m.inner_na_atoms})
+        na_names = sorted({result.nucleotides[u].display_label for m in result.metals for u, _, _, _ in m.inner_na_atoms})
         m_txt = f"{len(result.metals)}× {ion_math}" + (f"\n{' · '.join(na_names[:3])}" if na_names else "")
         callout_reqs.append((mp, m_txt, ec, theme.text_primary))
 
@@ -682,7 +682,7 @@ def render_chord(
             "U": theme.metal_inner_color,
             "T": theme.metal_inner_color,
         }
-        rec_nodes.append((uid, nt.short_label, col_map.get(nt.base_code, theme.text_secondary)))
+        rec_nodes.append((uid, nt.display_label, col_map.get(nt.base_code, theme.text_secondary)))
     for m in result.metals:
         if m.inner_ligand_atoms or m.outer_ligand_bridges or result.g_tetrads:
             _, ec = theme.metal_colors.get(m.element, ("#F4ECF7", theme.metal_inner_color))

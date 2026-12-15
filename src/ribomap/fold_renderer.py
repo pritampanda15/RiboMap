@@ -514,223 +514,340 @@ def _render_g4_elevation(
     panel_letter: str = "b",
     compact: bool = False,
 ) -> None:
-    """Render 3D-perspective stacked G-Tetrad elevation + central K+/Na+ channel + end-stacked ligand."""
+    """Render 3D-perspective stacked G-Tetrad elevation + central K+/Na+ channel + ligand."""
     _fit_equal_limits(ax, 0.0, 10.0, 0.0, 10.0)
 
+    lig_c = result.ligand.centroid
+    closest_tet = min(result.g_tetrads, key=lambda t: float(np.linalg.norm(t.centroid - lig_c)))
+    n_tet = closest_tet.normal.astype(float)
+    n_tet = n_tet / (float(np.linalg.norm(n_tet)) + 1e-8)
+    if float(np.dot(lig_c - closest_tet.centroid, n_tet)) < 0:
+        n_tet = -n_tet
+
+    tet_with_z = [
+        (float(np.dot(t.centroid - lig_c, n_tet)), t) for t in result.g_tetrads
+    ]
+    lower_tetrads = [t for z, t in sorted(tet_with_z, key=lambda x: x[0]) if z <= 0.5]
+    upper_tetrads = [t for z, t in sorted(tet_with_z, key=lambda x: x[0]) if z > 0.5]
+    is_dimer_sandwich = bool(lower_tetrads) and bool(upper_tetrads)
+
     n_t = len(result.g_tetrads)
-    n_ions = len(result.metals)
+    channel_ions = [m for m in result.metals if m.element in ("K", "NA", "NH4", "TL", "SR", "BA")]
+    n_ions = len(channel_ions)
+    if is_dimer_sandwich:
+        sub_txt = (
+            f"{n_t}-Tetrad dimer ({len(lower_tetrads)}+{len(upper_tetrads)}) · "
+            f"{n_ions} channel ion{'s' if n_ions != 1 else ''} · Interface sandwich"
+        )
+    else:
+        sub_txt = f"{n_t}-Tetrad stack · {n_ions} central channel ion{'s' if n_ions != 1 else ''} · End-stacking"
     _draw_panel_header(
         ax,
         "B. G-Quadruplex Elevation",
-        f"{n_t}-Tetrad stack · {n_ions} central channel ion{'s' if n_ions != 1 else ''} · End-stacking",
+        sub_txt,
         theme,
         panel_letter=panel_letter,
         compact=compact,
     )
 
-    # Order tetrads so the ligand-contacting tetrad sits cleanly on TOP!
-    lig_c = result.ligand.centroid
-    tetrads = list(result.g_tetrads)
-    d_first = float(np.linalg.norm(tetrads[0].centroid - lig_c))
-    d_last = float(np.linalg.norm(tetrads[-1].centroid - lig_c))
-    if d_first < d_last:
-        tetrads = list(reversed(tetrads))
-
-    y_levels = np.linspace(2.05, 6.15, max(len(tetrads), 1))
-    if len(tetrads) == 1:
-        y_levels = np.array([4.3])
-
-    # Oblique isometric perspective parallelogram offsets for the 4 guanines of each tetrad
-    # Corners: front-left, front-right, back-right, back-left
-    dx_front = 1.85
-    dx_back = 1.55
-    dy_tilt = 0.48
     pocket_set = set(result.pocket_nt_uids)
 
-    tetrad_corners: list[list[np.ndarray]] = []
-    for t_idx, (tet, yc) in enumerate(zip(tetrads, y_levels)):
-        # Parallelogram vertices (cyclic order)
-        verts = [
-            np.array([5.0 - dx_front, yc - dy_tilt]),
-            np.array([5.0 + dx_front - 0.35, yc - dy_tilt - 0.08]),
-            np.array([5.0 + dx_back + 0.35, yc + dy_tilt]),
-            np.array([5.0 - dx_back, yc + dy_tilt + 0.08]),
-        ]
-        tetrad_corners.append(verts)
-
-        # Translucent planar G-tetrad sheet
-        poly = mpatches.Polygon(
-            verts,
-            closed=True,
-            facecolor=theme.g_quartet_fill,
-            edgecolor=theme.g_quartet_stroke,
-            linewidth=1.5,
-            alpha=0.88 if t_idx == len(tetrads) - 1 else 0.70,
-            zorder=3 + t_idx * 4,
-        )
-        ax.add_patch(poly)
-
-        # Tier label on left margin
-        ax.text(
-            1.15,
-            yc,
-            f"Tetrad {t_idx + 1}",
-            fontsize=5.8,
-            fontweight="bold",
-            color=theme.text_secondary,
-            ha="center",
-            va="center",
-            zorder=20,
-        )
-
-        # Guanine badges at the 4 corners
-        for k, uid in enumerate(tet.nucleotide_uids[:4]):
-            pt = verts[k]
-            nt = result.nucleotides[uid]
-            in_p = uid in pocket_set
-            box = mpatches.FancyBboxPatch(
-                (pt[0] - 0.54, pt[1] - 0.24),
-                1.08,
-                0.48,
-                boxstyle="round,pad=0.04,rounding_size=0.14",
-                facecolor=theme.base_fill["G"] if not in_p else theme.fold_contact_fill,
-                edgecolor=theme.base_stroke["G"] if not in_p else theme.fold_contact_stroke,
-                linewidth=0.95 if in_p else 0.75,
-                zorder=5 + t_idx * 4,
+    def _draw_tetrad_stack(
+        stack_tets: list,
+        y_vals: np.ndarray,
+        dx_front: float,
+        dx_back: float,
+        dy_tilt: float,
+        box_w: float,
+        box_h: float,
+        font_sz: float,
+        tier_offset: int,
+        sym_style: bool,
+        z_base: int,
+    ) -> list[list[np.ndarray]]:
+        corners_all: list[list[np.ndarray]] = []
+        for idx_s, (tet, yc) in enumerate(zip(stack_tets, y_vals)):
+            verts = [
+                np.array([5.0 - dx_front, yc - dy_tilt]),
+                np.array([5.0 + dx_front - 0.30, yc - dy_tilt - 0.05]),
+                np.array([5.0 + dx_back + 0.30, yc + dy_tilt]),
+                np.array([5.0 - dx_back, yc + dy_tilt + 0.05]),
+            ]
+            corners_all.append(verts)
+            is_face = (idx_s == len(stack_tets) - 1 and not sym_style) or (idx_s == 0 and sym_style)
+            poly = mpatches.Polygon(
+                verts,
+                closed=True,
+                facecolor=theme.g_quartet_fill,
+                edgecolor=theme.g_quartet_stroke,
+                linewidth=1.35 if not sym_style else 1.15,
+                linestyle="-" if not sym_style else "--",
+                alpha=0.88 if is_face else 0.68,
+                zorder=z_base + idx_s * 4,
             )
-            ax.add_patch(box)
+            ax.add_patch(poly)
             ax.text(
-                pt[0],
-                pt[1],
-                nt.short_label,
-                fontsize=5.5,
-                fontfamily="Courier",
+                1.18,
+                yc,
+                f"T{tier_offset + idx_s + 1}" + ("*" if sym_style else "") if is_dimer_sandwich else f"Tetrad {tier_offset + idx_s + 1}",
+                fontsize=5.4 if is_dimer_sandwich else 5.8,
                 fontweight="bold",
-                color=theme.base_text["G"] if not in_p else theme.text_primary,
+                color=theme.text_secondary,
                 ha="center",
                 va="center",
-                zorder=6 + t_idx * 4,
+                zorder=20,
             )
+            for k, uid in enumerate(tet.nucleotide_uids[:4]):
+                pt = verts[k]
+                nt = result.nucleotides[uid]
+                in_p = uid in pocket_set
+                box = mpatches.FancyBboxPatch(
+                    (pt[0] - 0.5 * box_w, pt[1] - 0.5 * box_h),
+                    box_w,
+                    box_h,
+                    boxstyle="round,pad=0.03,rounding_size=0.11",
+                    facecolor=theme.base_fill["G"] if not in_p else theme.fold_contact_fill,
+                    edgecolor=theme.base_stroke["G"] if not in_p else theme.fold_contact_stroke,
+                    linewidth=0.90 if in_p else 0.70,
+                    zorder=z_base + 2 + idx_s * 4,
+                )
+                ax.add_patch(box)
+                ax.text(
+                    pt[0],
+                    pt[1],
+                    nt.display_label,
+                    fontsize=font_sz,
+                    fontfamily="Courier",
+                    fontweight="bold",
+                    color=theme.base_text["G"] if not in_p else theme.text_primary,
+                    ha="center",
+                    va="center",
+                    zorder=z_base + 3 + idx_s * 4,
+                )
 
-    # Vertical G-column backbone struts connecting stacked guanines
-    if len(tetrad_corners) >= 2:
-        for corner_k in range(4):
-            xs = [tetrad_corners[t][corner_k][0] for t in range(len(tetrad_corners))]
-            ys = [tetrad_corners[t][corner_k][1] for t in range(len(tetrad_corners))]
-            ax.plot(xs, ys, color=theme.backbone_arc, linewidth=1.15, linestyle="-", alpha=0.65, zorder=2)
+        if len(corners_all) >= 2:
+            for corner_k in range(4):
+                xs = [corners_all[t][corner_k][0] for t in range(len(corners_all))]
+                ys = [corners_all[t][corner_k][1] for t in range(len(corners_all))]
+                ax.plot(xs, ys, color=theme.backbone_arc, linewidth=1.05, linestyle="-" if not sym_style else "--", alpha=0.62, zorder=2)
 
-        # Propeller TTA loop arc on right edge (matching dna_g4_maps_showcase.html!)
-        y_bot_t, y_top_t = float(y_levels[0]), float(y_levels[-1])
-        loop_arc = mpatches.FancyArrowPatch(
-            (7.42, y_top_t),
-            (7.42, y_bot_t),
-            connectionstyle="arc3,rad=-0.42",
-            arrowstyle="-|>,head_length=3.5,head_width=2.2",
-            color=theme.water_bridge_color,
-            linewidth=1.1,
-            linestyle="--",
-            zorder=15,
+        # Draw central channel ions strictly between consecutive tetrads within THIS G4 unit
+        for k in range(len(stack_tets) - 1):
+            ymid = 0.5 * (y_vals[k] + y_vals[k + 1])
+            shared = set(stack_tets[k].channel_ions) & set(stack_tets[k + 1].channel_ions)
+            ion = next((m for m in channel_ions if m.uid in shared), None)
+            if ion is None and channel_ions:
+                ion = channel_ions[min(k, len(channel_ions) - 1)]
+            if ion is None:
+                continue
+            fc, ec = theme.metal_colors.get(ion.element, ("#ECF7FA", "#3C5488"))
+            ax.plot([5.0, 5.0], [y_vals[k], y_vals[k + 1]], color=ec, linewidth=0.85, linestyle=":", zorder=z_base + 14)
+            hx = mpatches.RegularPolygon(
+                (5.0, ymid),
+                numVertices=6,
+                radius=0.28 if is_dimer_sandwich else 0.38,
+                orientation=math.pi / 6,
+                facecolor=fc,
+                edgecolor=ec,
+                linewidth=0.95,
+                zorder=z_base + 16,
+            )
+            ax.add_patch(hx)
+            ax.text(
+                5.0,
+                ymid,
+                r"$\mathrm{K^+}$" if ion.element == "K" else ion.charge_label,
+                fontsize=5.0 if is_dimer_sandwich else 5.8,
+                fontweight="bold",
+                color=ec,
+                ha="center",
+                va="center",
+                zorder=z_base + 17,
+            )
+        return corners_all
+
+    if is_dimer_sandwich:
+        # Biological G4 dimer sandwich (e.g. 3CE5 BIOMOLECULE 1): lower ASU G4 + sandwiched ligand + upper sym-mate G4
+        y_low = np.linspace(1.30, 3.45, len(lower_tetrads))
+        y_high = np.linspace(6.05, 8.20, len(upper_tetrads))
+        _draw_tetrad_stack(
+            lower_tetrads, y_low, dx_front=1.78, dx_back=1.48, dy_tilt=0.22,
+            box_w=0.98, box_h=0.34, font_sz=4.9, tier_offset=0, sym_style=False, z_base=3,
         )
-        ax.add_patch(loop_arc)
+        _draw_tetrad_stack(
+            upper_tetrads, y_high, dx_front=1.78, dx_back=1.48, dy_tilt=0.22,
+            box_w=1.06, box_h=0.34, font_sz=4.8, tier_offset=len(lower_tetrads), sym_style=True, z_base=20,
+        )
+
+        # Sandwiched ligand aromatic slab cleanly between lower ASU G4 and upper capping sym-mate G4!
+        mid_y = 4.75
+        slab = mpatches.FancyBboxPatch(
+            (2.35, mid_y - 0.30),
+            5.30,
+            0.60,
+            boxstyle="round,pad=0.04,rounding_size=0.18",
+            facecolor=theme.fold_ligand_fill,
+            edgecolor=theme.fold_ligand_stroke,
+            linewidth=1.15,
+            zorder=38,
+        )
+        ax.add_patch(slab)
         ax.text(
-            8.75,
-            0.5 * (y_bot_t + y_top_t),
-            "TTA Loop",
-            fontsize=5.4,
-            fontfamily="Courier",
+            5.0,
+            mid_y,
+            f"{result.ligand.resname}  (Dimeric Interface Sandwich)",
+            fontsize=5.7,
             fontweight="bold",
-            color=theme.water_bridge_color,
+            color=theme.fold_ligand_stroke,
             ha="center",
             va="center",
-            rotation=90,
-            zorder=16,
+            zorder=39,
         )
 
-    # Draw central K+ / Na+ channel ions positioned cleanly between consecutive tetrads
-    channel_ions = [m for m in result.metals if m.element in ("K", "NA", "NH4", "TL", "SR", "BA")]
-    for k in range(len(tetrads) - 1):
-        ymid = 0.5 * (y_levels[k] + y_levels[k + 1])
-        ion = channel_ions[k] if k < len(channel_ions) else (channel_ions[0] if channel_ions else None)
-        if ion is None:
-            continue
-        fc, ec = theme.metal_colors.get(ion.element, ("#ECF7FA", "#3C5488"))
-        ax.plot([5.0, 5.0], [y_levels[k], y_levels[k + 1]], color=ec, linewidth=0.95, linestyle=":", zorder=14)
-        hx = mpatches.RegularPolygon(
-            (5.0, ymid),
-            numVertices=6,
-            radius=0.38,
-            orientation=math.pi / 6,
-            facecolor=fc,
-            edgecolor=ec,
-            linewidth=1.05,
-            zorder=16,
+        # Lower π-stacking arrows to ASU G-tetrad + upper capping-loop arrows to sym-mate G4!
+        for x_arr in (3.95, 5.0, 6.05):
+            ax.annotate(
+                "",
+                xy=(x_arr, float(y_low[-1]) + 0.34),
+                xytext=(x_arr, mid_y - 0.34),
+                arrowprops=dict(arrowstyle="<->", color=theme.stacking_above_color, lw=0.85, ls="--", mutation_scale=6.8),
+                zorder=36,
+            )
+            ax.annotate(
+                "",
+                xy=(x_arr, float(y_high[0]) - 0.34),
+                xytext=(x_arr, mid_y + 0.34),
+                arrowprops=dict(arrowstyle="<->", color=theme.stacking_below_color, lw=0.85, ls="--", mutation_scale=6.8),
+                zorder=36,
+            )
+        ax.text(
+            7.82,
+            0.5 * (float(y_low[-1]) + mid_y),
+            r"$\pi$-Stack" + "\n~3.4 Å",
+            fontsize=5.1,
+            fontweight="bold",
+            color=theme.stacking_above_color,
+            ha="left",
+            va="center",
+            zorder=40,
         )
-        ax.add_patch(hx)
-        ax.text(5.0, ymid, r"$\mathrm{K^+}$" if ion.element == "K" else ion.charge_label, fontsize=5.8, fontweight="bold", color=ec, ha="center", va="center", zorder=17)
-
-    # End-stacked ligand aromatic slab directly atop the highest tetrad!
-    top_y = float(y_levels[-1]) + 1.75
-    slab = mpatches.FancyBboxPatch(
-        (2.45, top_y - 0.34),
-        5.10,
-        0.68,
-        boxstyle="round,pad=0.05,rounding_size=0.20",
-        facecolor=theme.fold_ligand_fill,
-        edgecolor=theme.fold_ligand_stroke,
-        linewidth=1.15,
-        zorder=22,
-    )
-    ax.add_patch(slab)
-    ax.text(
-        5.0,
-        top_y,
-        f"{result.ligand.resname}  (End-Stacked Planar Core)",
-        fontsize=6.0,
-        fontweight="bold",
-        color=theme.fold_ligand_stroke,
-        ha="center",
-        va="center",
-        zorder=23,
-    )
-
-    # Vertical π-stacking indicator arrows between ligand slab and top G-tetrad
-    y_arr_bot = float(y_levels[-1]) + 0.56
-    y_arr_top = top_y - 0.38
-    for x_arr in (3.85, 5.0, 6.15):
-        ax.annotate(
-            "",
-            xy=(x_arr, y_arr_bot),
-            xytext=(x_arr, y_arr_top),
-            arrowprops=dict(
-                arrowstyle="<->",
-                color=theme.stacking_above_color,
-                lw=0.9,
-                ls="--",
-                mutation_scale=7.5,
-            ),
-            zorder=21,
+        ax.text(
+            7.82,
+            0.5 * (mid_y + float(y_high[0])),
+            "Sym Cap\n(T-A*)",
+            fontsize=5.1,
+            fontweight="bold",
+            color=theme.stacking_below_color,
+            ha="left",
+            va="center",
+            zorder=40,
         )
-    ax.text(
-        7.85,
-        0.5 * (y_arr_bot + y_arr_top),
-        r"$\pi$-Stack" + "\n~3.4 Å",
-        fontsize=5.5,
-        fontweight="bold",
-        color=theme.stacking_above_color,
-        ha="left",
-        va="center",
-        zorder=22,
-    )
+        ax.text(8.95, float(y_low[len(y_low) // 2]), "ASU\nG4", fontsize=5.1, fontweight="bold", color=theme.text_muted, ha="center", va="center")
+        ax.text(8.95, float(y_high[len(y_high) // 2]), "Sym*\nG4", fontsize=5.1, fontweight="bold", color=theme.text_muted, ha="center", va="center")
 
-    # Highlight flanking loop residues (e.g. dT12 / dT24 / dT6)
+        tetrads = lower_tetrads + upper_tetrads
+    else:
+        tetrads = lower_tetrads if lower_tetrads else upper_tetrads
+        y_levels = np.linspace(2.05, 6.15, max(len(tetrads), 1))
+        if len(tetrads) == 1:
+            y_levels = np.array([4.3])
+
+        _draw_tetrad_stack(
+            tetrads, y_levels, dx_front=1.85, dx_back=1.55, dy_tilt=0.48,
+            box_w=1.08, box_h=0.48, font_sz=5.5, tier_offset=0, sym_style=False, z_base=3,
+        )
+
+        if len(tetrads) >= 2:
+            # Propeller TTA loop arc on right edge
+            y_bot_t, y_top_t = float(y_levels[0]), float(y_levels[-1])
+            loop_arc = mpatches.FancyArrowPatch(
+                (7.42, y_top_t),
+                (7.42, y_bot_t),
+                connectionstyle="arc3,rad=-0.42",
+                arrowstyle="-|>,head_length=3.5,head_width=2.2",
+                color=theme.water_bridge_color,
+                linewidth=1.1,
+                linestyle="--",
+                zorder=15,
+            )
+            ax.add_patch(loop_arc)
+            ax.text(
+                8.75,
+                0.5 * (y_bot_t + y_top_t),
+                "TTA Loop",
+                fontsize=5.4,
+                fontfamily="Courier",
+                fontweight="bold",
+                color=theme.water_bridge_color,
+                ha="center",
+                va="center",
+                rotation=90,
+                zorder=16,
+            )
+
+        # End-stacked ligand aromatic slab directly atop the highest tetrad!
+        top_y = float(y_levels[-1]) + 1.75
+        slab = mpatches.FancyBboxPatch(
+            (2.45, top_y - 0.34),
+            5.10,
+            0.68,
+            boxstyle="round,pad=0.05,rounding_size=0.20",
+            facecolor=theme.fold_ligand_fill,
+            edgecolor=theme.fold_ligand_stroke,
+            linewidth=1.15,
+            zorder=22,
+        )
+        ax.add_patch(slab)
+        ax.text(
+            5.0,
+            top_y,
+            f"{result.ligand.resname}  (End-Stacked Planar Core)",
+            fontsize=6.0,
+            fontweight="bold",
+            color=theme.fold_ligand_stroke,
+            ha="center",
+            va="center",
+            zorder=23,
+        )
+
+        # Vertical π-stacking indicator arrows between ligand slab and top G-tetrad
+        y_arr_bot = float(y_levels[-1]) + 0.56
+        y_arr_top = top_y - 0.38
+        for x_arr in (3.85, 5.0, 6.15):
+            ax.annotate(
+                "",
+                xy=(x_arr, y_arr_bot),
+                xytext=(x_arr, y_arr_top),
+                arrowprops=dict(
+                    arrowstyle="<->",
+                    color=theme.stacking_above_color,
+                    lw=0.9,
+                    ls="--",
+                    mutation_scale=7.5,
+                ),
+                zorder=21,
+            )
+        ax.text(
+            7.85,
+            0.5 * (y_arr_bot + y_arr_top),
+            r"$\pi$-Stack" + "\n~3.4 Å",
+            fontsize=5.5,
+            fontweight="bold",
+            color=theme.stacking_above_color,
+            ha="left",
+            va="center",
+            zorder=22,
+        )
+
+    # Highlight flanking loop / symmetry-cap residues
     tet_uid_set = {u for t in tetrads for u in t.nucleotide_uids}
-    loop_pocket = [result.nucleotides[u].short_label for u in result.pocket_nt_uids if u not in tet_uid_set]
+    loop_pocket = [result.nucleotides[u].display_label for u in result.pocket_nt_uids if u not in tet_uid_set]
     if loop_pocket:
         ax.text(
             5.0,
-            0.72,
+            0.48 if is_dimer_sandwich else 0.72,
             f"Loop / Cap Contacts: {', '.join(loop_pocket)}",
-            fontsize=5.6,
+            fontsize=5.3 if is_dimer_sandwich else 5.6,
             fontfamily="Courier",
             color=theme.text_secondary,
             ha="center",

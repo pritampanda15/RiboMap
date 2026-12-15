@@ -316,7 +316,7 @@ def compute_energy_attribution(
     # 2. All pairwise ligand-nucleotide interactions
     for ix in result.interactions:
         nt = result.nucleotides.get(ix.nt_uid)
-        nt_lbl = nt.short_label if nt else ix.nt_uid
+        nt_lbl = nt.display_label if nt else ix.nt_uid
         idx = ix.ligand_atom_idx
 
         if ix.interaction_type == InteractionType.HYDROGEN_BOND:
@@ -447,7 +447,7 @@ def compute_biophysical_profile(result: AnalysisResult) -> BiophysicalProfile:
         idx = ix.ligand_atom_idx
         atom = lig.atoms[idx]
         nt = result.nucleotides.get(ix.nt_uid)
-        lbl = f"{nt.short_label} ({ix.nt_atom})" if nt else ix.nt_uid
+        lbl = f"{nt.display_label} ({ix.nt_atom})" if nt else ix.nt_uid
         nbs = adj[idx]
 
         # Tautomer-proof HBD vs HBA classification: if the nucleic acid atom is a pure acceptor

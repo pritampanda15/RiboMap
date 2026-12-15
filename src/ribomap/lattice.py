@@ -147,7 +147,7 @@ def _compute_pairwise_forcefield(
         r_sum = lig_radii[:, None] + nt_radii[None, :]
         # Smooth Vina-like Gaussian-attractive / quadratic-repulsive potential (kcal/mol)
         # Attractive well depth calibrated to ~0.045 kcal/mol per heavy-atom vdW pair
-        entry = _get_entry(uid, nt.short_label)
+        entry = _get_entry(uid, nt.display_label)
 
         # Attractive vdW shell: d in [0.85*r_sum, r_sum + 1.8]
         d_diff = dist - r_sum
@@ -187,7 +187,7 @@ def _compute_pairwise_forcefield(
         if ix.nt_uid not in result.nucleotides:
             continue
         nt = result.nucleotides[ix.nt_uid]
-        entry = _get_entry(ix.nt_uid, nt.short_label)
+        entry = _get_entry(ix.nt_uid, nt.display_label)
         li = ix.ligand_atom_idx
 
         if ix.interaction_type == InteractionType.HYDROGEN_BOND:
@@ -891,14 +891,21 @@ def render_pocket_lattice(
             zorder=12,
         )
 
-    # Metal ions inside zoomed Panel c
-    for m_uid, elem, chg, m_xyz in vol.metal_xyz:
-        mx, my = float(m_xyz[0]), float(m_xyz[1])
-        if zx0 + 0.5 <= mx <= zx1 - 0.5 and zy0 + 0.5 <= my <= zy1 - 0.5:
-            fc, ec = t.metal_colors.get(elem, ("#F2ECEE", "#3D1B24"))
-            ax_c.add_patch(mpatches.Circle((mx, my), radius=0.78, facecolor=fc, edgecolor=ec, lw=0.95, zorder=12))
-            ion_m = {"MG": r"$\mathrm{Mg^{2+}}$", "K": r"$\mathrm{K^+}$", "NA": r"$\mathrm{Na^+}$"}.get(elem, elem)
-            ax_c.text(mx, my - 0.03, ion_m, fontsize=5.0, fontweight="bold", color=ec, ha="center", va="center", zorder=13)
+    # Metal ions inside zoomed Panel c (skip distant roof ions & collinear vertical duplicates!)
+    drawn_lat_m: list[tuple[float, float]] = []
+    for m_uid, elem, chg, m_xyz in sorted(vol.metal_xyz, key=lambda item: abs(float(item[3][2]) - lat.z_slice)):
+        mx, my, mz = float(m_xyz[0]), float(m_xyz[1]), float(m_xyz[2])
+        if not (lat.z_slice - 7.0 <= mz <= lat.z_slice + 2.5):
+            continue
+        if not (zx0 + 0.5 <= mx <= zx1 - 0.5 and zy0 + 0.5 <= my <= zy1 - 0.5):
+            continue
+        if any(math.hypot(mx - pmx, my - pmy) < 1.05 for pmx, pmy in drawn_lat_m):
+            continue
+        drawn_lat_m.append((mx, my))
+        fc, ec = t.metal_colors.get(elem, ("#F2ECEE", "#3D1B24"))
+        ax_c.add_patch(mpatches.Circle((mx, my), radius=0.78, facecolor=fc, edgecolor=ec, lw=0.95, zorder=12, clip_on=True))
+        ion_m = {"MG": r"$\mathrm{Mg^{2+}}$", "K": r"$\mathrm{K^+}$", "NA": r"$\mathrm{Na^+}$"}.get(elem, elem)
+        ax_c.text(mx, my - 0.03, ion_m, fontsize=5.0, fontweight="bold", color=ec, ha="center", va="center", zorder=13, clip_on=True)
 
     ax_c.text(0.0, 1.035, "c", transform=ax_c.transAxes, fontsize=8.0, fontweight="bold", color=t.text_primary, va="bottom", ha="left")
     ax_c.text(0.065, 1.035, r"Zoomed lattice & atomic $\Delta E$", transform=ax_c.transAxes, fontsize=6.4, fontweight="medium", color=t.text_primary, va="bottom", ha="left")

@@ -162,7 +162,11 @@ def compute_selectivity_profile(
         note_def = f"{rise:.2f} Å step rise (vs 3.4 Å B-DNA)"
     elif result.binding_mode == BindingMode.G_QUADRUPLEX:
         s_def = 68.0
-        note_def = f"Non-canonical {len(result.g_tetrads)}-tetrad G4"
+        note_def = (
+            f"Non-canonical {len(result.g_tetrads)}-tetrad G4 dimer"
+            if len(result.g_tetrads) >= 6
+            else f"Non-canonical {len(result.g_tetrads)}-tetrad G4"
+        )
     elif result.binding_mode == BindingMode.RNA_POCKET:
         s_def = 56.0
         note_def = f"{len(result.stems)}-stem tertiary junction"
@@ -269,12 +273,13 @@ def _project_full_3d_camera(
 
     # Mode-specific architectural framing so EVERY full fold reads cleanly like a textbook cover!
     if result.binding_mode == BindingMode.G_QUADRUPLEX and result.g_tetrads:
-        # Stand G-quadruplex UPRIGHT (tetrad stacking normal = vertical v-axis), tilted ~16° forward so
-        # all 3 stacked planar G-tetrads + central K+ ions + end-stacked BRACO-19 are unmistakably 3D!
-        n_tet = result.g_tetrads[0].normal.astype(float)
-        n_tet /= float(np.linalg.norm(n_tet)) + 1e-8
+        # Stand G-quadruplex UPRIGHT (closest tetrad normal -> vertical v-axis), tilted ~20° forward so
+        # stacked planar G-tetrads + central K+ ions + end-stacked/sandwiched ligand read cleanly in 3D!
         lig_c = result.ligand.centroid
-        if float(np.dot(lig_c - center, n_tet)) < 0:
+        closest_tet = min(result.g_tetrads, key=lambda t: float(np.linalg.norm(t.centroid - lig_c)))
+        n_tet = closest_tet.normal.astype(float)
+        n_tet /= float(np.linalg.norm(n_tet)) + 1e-8
+        if float(np.dot(lig_c - closest_tet.centroid, n_tet)) < 0:
             n_tet = -n_tet
         v_up = n_tet
         u_raw = e0 - float(np.dot(e0, v_up)) * v_up
@@ -565,7 +570,7 @@ def draw_full_3d_fold(
                     break
             placed_l.append((lu, lv))
             badge = prof.nt_badge_map.get(uid, "")
-            lbl = f"{nt.short_label} ({badge})" if badge else nt.short_label
+            lbl = f"{nt.display_label} ({badge})" if badge else nt.display_label
             ax.plot([p[0], lu], [p[1], lv], color=col, lw=0.65, ls="--", alpha=0.82)
             ax.text(
                 lu,
@@ -731,7 +736,8 @@ def _draw_sequence_selectivity_track(
     max_e = max(float(energies.max()), 2.5)
 
     ax.set_xlim(-0.8, n_tot - 0.2)
-    ax.set_ylim(-0.18 * max_e, max_e * 1.48)
+    top_ylim = max_e * (1.60 if len(chain_breaks) > 1 else 1.48)
+    ax.set_ylim(-0.18 * max_e, top_ylim)
     ax.yaxis.grid(True, color=theme.panel_border, lw=0.40, alpha=0.50, zorder=0)
     ax.set_axisbelow(True)
 
@@ -778,20 +784,40 @@ def _draw_sequence_selectivity_track(
                 )
     elif result.g_tetrads:
         tet_uids = {u for t in result.g_tetrads for u in t.nucleotide_uids}
+        # Group contiguous G-tracts and loops into crisp rounded pills (zero label crowding on 48-nt dimers!)
+        runs: list[tuple[int, int, bool]] = []
         for idx, uid in enumerate(ordered_uids):
             in_t = uid in tet_uids
+            ch_cur = result.nucleotides[uid].chain_id
+            if runs and runs[-1][2] == in_t and result.nucleotides[ordered_uids[runs[-1][1]]].chain_id == ch_cur:
+                runs[-1] = (runs[-1][0], idx, in_t)
+            else:
+                runs.append((idx, idx, in_t))
+        for r0, r1, in_t in runs:
             ax.add_patch(
-                mpatches.Rectangle(
-                    (idx - 0.42, y_dom - 0.055 * max_e),
-                    0.84,
+                mpatches.FancyBboxPatch(
+                    (r0 - 0.40, y_dom - 0.055 * max_e),
+                    (r1 - r0) + 0.80,
                     0.11 * max_e,
+                    boxstyle="round,pad=0.0,rounding_size=0.08",
                     facecolor="#D8E4F0" if in_t else "#F7E2DA",
                     edgecolor="#3C5488" if in_t else "#E64B35",
                     lw=0.45,
                     zorder=2,
                 )
             )
-            ax.text(idx, y_dom, "G4" if in_t else "L", fontsize=5.0, fontweight="bold", color="#3C5488" if in_t else "#E64B35", ha="center", va="center", zorder=3)
+            lbl_run = "G4" if in_t else ("Loop" if (r1 - r0) >= 2 else "L")
+            ax.text(
+                0.5 * (r0 + r1),
+                y_dom,
+                lbl_run,
+                fontsize=4.8 if n_tot > 30 else 5.0,
+                fontweight="bold",
+                color="#3C5488" if in_t else "#E64B35",
+                ha="center",
+                va="center",
+                zorder=3,
+            )
     else:
         # DNA duplex: highlight pocket footprint along each strand
         pocket_set = set(result.pocket_nt_uids)
@@ -809,12 +835,12 @@ def _draw_sequence_selectivity_track(
                 )
             )
 
-    # Chain boundary dashed vertical separator for multi-chain complexes
+    # Chain boundary dashed vertical separator + header placed cleanly ABOVE the domain ribbon
     for b_idx, ch in chain_breaks:
         if b_idx > 0:
             ax.axvline(b_idx - 0.5, color=theme.text_muted, lw=0.65, ls=":", alpha=0.7, zorder=3)
         if len(chain_breaks) > 1:
-            ax.text(b_idx + 0.15, max_e * 1.07, f"Chain {ch}", fontsize=5.0, fontweight="bold", color=theme.text_muted, ha="left", va="center")
+            ax.text(b_idx + 0.15, max_e * 1.51, f"Chain {ch}", fontsize=5.0, fontweight="bold", color=theme.text_muted, ha="left", va="center")
 
     # 2. Per-nucleotide −ΔE selectivity bars!
     bar_w = 0.72 if n_tot <= 40 else 0.80
@@ -830,7 +856,7 @@ def _draw_sequence_selectivity_track(
     peak_idxs = [i for i in np.argsort(-energies) if energies[i] >= 0.45][:10]
     peak_idxs.sort()
     placed_peak_lbls: list[tuple[float, float]] = []
-    min_gap_x = max(2.8, n_tot * 0.072)
+    min_gap_x = max(3.6, n_tot * 0.088)
     min_gap_y = 0.14 * max_e
     for idx in peak_idxs:
         uid = ordered_uids[idx]
@@ -854,7 +880,7 @@ def _draw_sequence_selectivity_track(
             if not clash:
                 break
         placed_peak_lbls.append((lx_txt, y_txt))
-        tag = f"{nt.short_label}" + (f" [{badge}]" if badge else "")
+        tag = f"{nt.display_label}" + (f" [{badge}]" if badge else "")
         if abs(lx_txt - idx) > 0.35 or y_txt > e_val + 0.16 * max_e:
             ax.plot([idx, lx_txt], [e_val + 0.02 * max_e, y_txt - 0.01 * max_e], color=col, lw=0.45, ls=":", alpha=0.75, zorder=7)
         ax.text(

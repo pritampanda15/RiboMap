@@ -105,17 +105,34 @@ class RiboMapAnalyzer:
 
         # 1. Decide whether to expand biological assembly 1
         asu_atoms = list(parsed.atoms)
-        asu_nts, _ = self._extract_nucleotides(asu_atoms, parsed.modres)
+        asu_nts, asu_nt_keys = self._extract_nucleotides(asu_atoms, parsed.modres)
         asu_bps = self._detect_base_pairs(asu_nts)
 
         has_non_id_bio = any(not t.is_identity for t in parsed.bio1_transforms)
         if self.assembly == "bio1" and has_non_id_bio:
             atoms = apply_bio1_assembly(parsed)
             assembly_used = "bio1"
-        elif self.assembly == "auto" and has_non_id_bio and len(asu_bps) < 2 and len(asu_nts) >= 4:
-            # Classic crystallographic half-duplex (e.g., 1D12 d(CGATCG)2)
-            atoms = apply_bio1_assembly(parsed)
-            assembly_used = "bio1"
+        elif self.assembly == "auto" and has_non_id_bio:
+            if len(asu_bps) < 2 and len(asu_nts) >= 4:
+                # Classic crystallographic half-duplex (e.g., 1D12 d(CGATCG)2)
+                atoms = apply_bio1_assembly(parsed)
+                assembly_used = "bio1"
+            else:
+                bio_atoms = self._bio1_if_symmetry_contacts_ligand(
+                    parsed=parsed,
+                    asu_atoms=asu_atoms,
+                    asu_nts=asu_nts,
+                    asu_nt_keys=asu_nt_keys,
+                    ligand_id=ligand_id,
+                    chain_id=chain_id,
+                    smiles=smiles,
+                )
+                if bio_atoms is not None:
+                    atoms = bio_atoms
+                    assembly_used = "bio1"
+                else:
+                    atoms = asu_atoms
+                    assembly_used = "asu"
         else:
             atoms = asu_atoms
             assembly_used = "asu"
@@ -234,6 +251,53 @@ class RiboMapAnalyzer:
                 "total_tetrads": len(g_tetrads),
             },
         )
+
+    def _bio1_if_symmetry_contacts_ligand(
+        self,
+        parsed,
+        asu_atoms: list[Atom],
+        asu_nts: dict[str, Nucleotide],
+        asu_nt_keys: set[tuple[str, int, str, str]],
+        ligand_id: str | None,
+        chain_id: str | None,
+        smiles: str | None,
+        contact_cutoff: float = 4.0,
+    ) -> list[Atom] | None:
+        """Return expanded BIOMOLECULE 1 atoms if a symmetry-copy nucleotide contacts the ASU ligand."""
+        if not asu_nts:
+            return None
+        try:
+            asu_lig = self._select_ligand(
+                atoms=asu_atoms,
+                nt_atom_keys=asu_nt_keys,
+                all_nts=asu_nts,
+                conect=parsed.conect,
+                ligand_id=ligand_id,
+                chain_id=chain_id,
+                smiles=smiles,
+            )
+        except ValueError:
+            return None
+
+        bio_atoms = apply_bio1_assembly(parsed)
+        sym_atoms = [a for a in bio_atoms if a.symmetry_mate]
+        if not sym_atoms:
+            return None
+
+        sym_nts, _ = self._extract_nucleotides(sym_atoms, parsed.modres)
+        if not sym_nts:
+            return None
+
+        lig_coords = np.array([a.coords for a in asu_lig.atoms], dtype=float)
+        sym_coords = np.array(
+            [a.coords for nt in sym_nts.values() for a in nt.atoms.values()],
+            dtype=float,
+        )
+        if len(lig_coords) == 0 or len(sym_coords) == 0:
+            return None
+
+        min_dist = float(np.linalg.norm(lig_coords[:, None, :] - sym_coords[None, :, :], axis=2).min())
+        return bio_atoms if min_dist <= contact_cutoff else None
 
     def _extract_nucleotides(
         self,
@@ -917,8 +981,21 @@ class RiboMapAnalyzer:
     ) -> tuple[list[MetalIon], list[Interaction], set[str]]:
         """Detect Mg2+/K+/Na+/Mn2+/Pt2+ inner-sphere and water-bridged outer-sphere coordination."""
         lig_coords = np.array([a.coords for a in ligand.atoms], dtype=float)
-        waters = [a for a in atoms if a.resname in WATER_RESNAMES and not a.symmetry_mate]
-        metal_atoms = [a for a in atoms if a.resname in METAL_RESNAMES and not a.symmetry_mate]
+        # Include ASU and non-overlapping BIOMOLECULE 1 symmetry-mate waters/metals
+        waters: list[Atom] = []
+        for a in atoms:
+            if a.resname not in WATER_RESNAMES:
+                continue
+            if a.symmetry_mate and any(float(np.linalg.norm(a.coords - w.coords)) < 0.5 for w in waters):
+                continue
+            waters.append(a)
+        metal_atoms: list[Atom] = []
+        for a in atoms:
+            if a.resname not in METAL_RESNAMES:
+                continue
+            if a.symmetry_mate and any(float(np.linalg.norm(a.coords - m.coords)) < 0.5 for m in metal_atoms):
+                continue
+            metal_atoms.append(a)
 
         kept_metals: list[MetalIon] = []
         interactions: list[Interaction] = []
@@ -1401,7 +1478,13 @@ class RiboMapAnalyzer:
         metal_water_uids: set[str],
     ) -> tuple[list[WaterMolecule], list[Interaction]]:
         """Detect direct crystallographic water bridges (Ligand — HOH — Nucleic Acid)."""
-        waters_raw = [a for a in atoms if a.resname in WATER_RESNAMES and not a.symmetry_mate]
+        waters_raw: list[Atom] = []
+        for a in atoms:
+            if a.resname not in WATER_RESNAMES:
+                continue
+            if a.symmetry_mate and any(float(np.linalg.norm(a.coords - w.coords)) < 0.5 for w in waters_raw):
+                continue
+            waters_raw.append(a)
         kept_waters: list[WaterMolecule] = []
         water_ixs: list[Interaction] = []
 
