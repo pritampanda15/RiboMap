@@ -24,6 +24,7 @@ from ribomap.diagrams import (
     render_pharmacophore,
 )
 from ribomap.fold_renderer import render_fold_context
+from ribomap.lattice import render_pocket_lattice
 from ribomap.layout import NodeLayout, PocketLayout, compute_pocket_layout
 from ribomap.section import render_tomographic_section
 from ribomap.models import (
@@ -95,6 +96,14 @@ class RiboMapRenderer:
                 theme=t,
                 dpi=dpi,
                 section_color=section_color,
+            )
+
+        if mode == "lattice":
+            return render_pocket_lattice(
+                result=result,
+                output_path=output_path,
+                theme=t,
+                dpi=dpi,
             )
 
         # True Nature physical figure dimensions (183 mm = 7.20 in double-column,
@@ -219,7 +228,7 @@ class RiboMapRenderer:
         else:
             raise ValueError(
                 f"Unknown diagrams mode '{diagrams}'. Choose from: "
-                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate, atlas, section."
+                "modern, pocket, pharmacophore, contour, chord, energy, fold, both, plate, atlas, section, lattice."
             )
 
         # 1. Optional compact header ONLY if user explicitly passed a custom --title

@@ -216,8 +216,8 @@ HETATM 22 O O1 . LIG A 99 ? 7.900 4.100 0.000 1.0 10.0 1
                 plt.close(fig)
                 self.assertTrue(out_png.exists() and out_png.stat().st_size > 10_000)
 
-            # Test all 6 standalone diagrams + 2x3 plate + 3-view atlas + tomographic section + SVG/PDF
-            for diag in ("modern", "pharmacophore", "contour", "chord", "energy", "fold", "plate", "atlas", "section"):
+            # Test all 6 standalone diagrams + 2x3 plate + 3-view atlas + tomographic section + PSP lattice + SVG/PDF
+            for diag in ("modern", "pharmacophore", "contour", "chord", "energy", "fold", "plate", "atlas", "section", "lattice"):
                 out_svg = tmp_dir / f"2gdi_{diag}.svg"
                 fig = render_complex(res, output_path=out_svg, theme="publication", diagrams=diag)
                 plt.close(fig)

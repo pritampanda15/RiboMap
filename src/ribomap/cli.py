@@ -73,11 +73,13 @@ def build_parser() -> argparse.ArgumentParser:
             "plate",
             "atlas",
             "section",
+            "lattice",
         ],
         help=(
             "Diagram style to render: modern/pocket, pharmacophore, contour, chord, "
             "energy, fold, both (modern + fold), plate (2x3 all 6 diagrams), "
-            "atlas (3-view orthographic pocket atlas), or section (tomographic 3D cross-section). Default: both."
+            "atlas (3-view orthographic pocket atlas), section (tomographic 3D cross-section), "
+            "or lattice (1A PSP pocket lattice & force-field energy attribution). Default: both."
         ),
     )
     parser.add_argument(

@@ -201,6 +201,35 @@ Slices directly through the PCA pocket plane in under 1 second, combining whole-
 
 ---
 
+## 1 Å Cartesian PSP Pocket Lattice & Force-Field ΔE Attribution (`--diagrams lattice`)
+
+Computes a true **1.0 Å 3D LIGSITE/PSP (7-axis ray-bracketed) cavity lattice** alongside **pairwise 3D force-field ΔE attribution** (`H-bond`, `π/vdW`, `Hydro./Sugar`, `Elec./Ion`, `Steric +`) — exposing exact expandable sub-pocket voids for structure-based drug design ([PDF](examples/outputs/2gdi_lattice.pdf)):
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>RNA Riboswitch — <code>2GDI</code> (64 occupied / 24 void nodes)</strong><br/>
+      <img src="examples/outputs/2gdi_lattice.png" alt="2GDI PSP Pocket Lattice and Force-Field Energy" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>G-Quadruplex — <code>3CE5</code> (145 occupied / 31 void nodes)</strong><br/>
+      <img src="examples/outputs/3ce5_lattice.png" alt="3CE5 PSP Pocket Lattice and Force-Field Energy" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>B-DNA Minor Groove — <code>264D</code> (50 occupied / 8 void nodes)</strong><br/>
+      <img src="examples/outputs/264d_lattice.png" alt="264D PSP Pocket Lattice and Force-Field Energy" width="100%" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>B-DNA Intercalation — <code>1D12</code> (84 occupied / 3 void nodes)</strong><br/>
+      <img src="examples/outputs/1d12_lattice.png" alt="1D12 PSP Pocket Lattice and Force-Field Energy" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
 ## All 5 PandaMap-Compatible Color Schemes (+ Custom JSON)
 
 Pass `--color-scheme <name>` (or `--theme <name>`), or supply any PandaMap-format `.json` palette (`colours`, `atom_colours`, `residue_fills`, `ink`, `paper`):
@@ -272,9 +301,10 @@ ribomap examples/structures/2GDI.pdb -o 2gdi_plate.pdf --color-scheme nature --d
 ribomap examples/structures/2GDI.pdb -o 2gdi_atlas.png --color-scheme nature --diagrams atlas \
     --atlas-html 2gdi_atlas.html
 
-# Obsidian Dark Slab Pocket Atlas & Tomographic 3D Pocket Cross-Section
+# Obsidian Dark Slab Pocket Atlas, Tomographic 3D Cross-Section & 1 Å PSP Pocket Lattice
 ribomap examples/structures/2GDI.pdb -o 2gdi_atlas_obsidian.png --theme dark --diagrams atlas
 ribomap examples/structures/2GDI.pdb -o 2gdi_section.pdf --color-scheme nature --diagrams section --section-color mineral
+ribomap examples/structures/2GDI.pdb -o 2gdi_lattice.pdf --color-scheme nature --diagrams lattice
 
 # Individual 2D & Fold diagrams (PNG, SVG, or PDF):
 ribomap examples/structures/2GDI.pdb -o 2gdi_modern.png        --diagrams modern        # 1. Modern 2D Pocket Map
@@ -303,6 +333,7 @@ from ribomap import (
     render_complex,
     render_dna_g4_sheet,
     render_pocket_atlas,
+    render_pocket_lattice,
     render_tomographic_section,
 )
 
@@ -314,14 +345,15 @@ fig = render_complex(
     result,
     output_path="2gdi_plate.pdf",
     theme="nature",
-    diagrams="plate",  # modern|pharmacophore|contour|chord|energy|fold|both|plate|atlas|section
+    diagrams="plate",  # modern|pharmacophore|contour|chord|energy|fold|both|plate|atlas|section|lattice
     dpi=300,
 )
 
-# 3-View Orthographic Pocket Atlas + Synchronized 3-Axis Crosshair HTML + Tomographic Cross-Section
+# 3-View Orthographic Pocket Atlas + Crosshair HTML + Tomographic Cross-Section + 1 Å PSP Lattice
 render_pocket_atlas(result, output_path="2gdi_atlas.png", theme="nature")
 export_atlas_html(result, output_path="2gdi_atlas.html", theme="nature")
 render_tomographic_section(result, output_path="2gdi_section.png", theme="nature")
+render_pocket_lattice(result, output_path="2gdi_lattice.png", theme="nature")
 
 # 3-Mode DNA & G-Quadruplex Nature Double-Column (183 mm) comparison sheet
 dna_results = [

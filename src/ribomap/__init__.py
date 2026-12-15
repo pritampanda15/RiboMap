@@ -2,6 +2,7 @@
 
 from ribomap.analyzer import RiboMapAnalyzer, analyze_complex
 from ribomap.atlas import export_atlas_html, render_pocket_atlas
+from ribomap.lattice import PocketLatticeData, compute_pocket_lattice, render_pocket_lattice
 from ribomap.models import (
     AnalysisResult,
     BasePair,
@@ -35,6 +36,7 @@ __all__ = [
     "MetalIon",
     "NucleicAcidType",
     "Nucleotide",
+    "PocketLatticeData",
     "PocketTelemetry",
     "PocketVolume",
     "RiboMapAnalyzer",
@@ -42,11 +44,13 @@ __all__ = [
     "StackingFace",
     "THEMES",
     "analyze_complex",
+    "compute_pocket_lattice",
     "compute_pocket_volume",
     "export_atlas_html",
     "get_theme",
     "render_complex",
     "render_dna_g4_sheet",
     "render_pocket_atlas",
+    "render_pocket_lattice",
     "render_tomographic_section",
 ]
